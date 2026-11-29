@@ -31,6 +31,9 @@ var _health_multiplier: float = 1.0
 var _spawn_left: float = 0.0
 var _safe_velocity: Vector3 = Vector3.ZERO
 var _has_safe_velocity: bool = false
+## Movimento diretto (fuga, passo laterale): senza un bersaglio di navigazione
+## l'agente non calcola l'avoidance, quindi si usa la velocità desiderata.
+var _direct_move: bool = false
 var _path_timer: float = 0.0
 var _sight_timer: float = 0.0
 var _has_sight: bool = false
@@ -122,6 +125,7 @@ func has_line_of_sight() -> bool:
 ## Movimento verso un punto con la navigazione (percorso ricalcolato a intervalli).
 func navigate_to(point: Vector3, speed: float) -> void:
 	_nav_target = point
+	_direct_move = false
 	if _path_timer <= 0.0:
 		_path_timer = data.path_update_interval
 		agent.target_position = point
@@ -138,6 +142,7 @@ func navigate_to(point: Vector3, speed: float) -> void:
 ## Movimento diretto (fuga, spostamento laterale).
 func move_direction(direction: Vector3, speed: float) -> void:
 	var flat := Vector3(direction.x, 0.0, direction.z)
+	_direct_move = true
 	desired_velocity = flat.normalized() * speed if flat.length_squared() > 0.0001 else Vector3.ZERO
 
 
@@ -176,7 +181,7 @@ func _physics_process(delta: float) -> void:
 		if status.is_rooted() or not can_act():
 			wish = Vector3.ZERO
 		agent.velocity = wish
-		horizontal = _safe_velocity if _has_safe_velocity else wish
+		horizontal = _safe_velocity if _has_safe_velocity and not _direct_move else wish
 		if wish == Vector3.ZERO:
 			horizontal = Vector3.ZERO
 	velocity.x = horizontal.x

@@ -34,8 +34,10 @@ func enter() -> void:
 	if room != null:
 		return
 	room = room_scene.instantiate() as HordeRoom
+	# Posizionata prima di entrare nella scena: la regione di navigazione si
+	# registra subito con la trasformazione giusta.
+	room.position = room_offset
 	get_tree().current_scene.add_child(room)
-	room.global_position = room_offset
 	room.exit_requested.connect(exit)
 	room.hud.retry_pressed.connect(retry)
 	room.hud.return_pressed.connect(exit)

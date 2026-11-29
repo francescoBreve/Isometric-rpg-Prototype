@@ -164,8 +164,9 @@ func _test_devourer() -> void:
 
 func _test_spitter() -> void:
 	_section("Sputatore")
-	_place_player(Vector3(0, 0, 6))
-	var spitter := _spawn(spitter_data, Vector3(2, 0, 3))
+	# Zona libera da pilastri (il pilastro centrale è in (0, 2)).
+	_place_player(Vector3(10, 0, -12))
+	var spitter := _spawn(spitter_data, Vector3(10, 0, -9))
 	await _wait(5.0)
 	var distance := spitter.distance_to_player()
 	_check(distance >= 5.0 and distance <= 11.0, "si tiene nella fascia di distanza (%.1f m)" % distance)
@@ -240,8 +241,9 @@ func _test_status_and_mechanics() -> void:
 	await _wait(1.0)
 	_check(rooted.global_position.distance_to(before) < 0.05, "immobilizzato non si muove")
 	rooted.status.clear_all()
-	# Attrazione verso la sorgente.
-	var pulled := _spawn(devourer_data, Vector3(0, 0, -2))
+	# Attrazione verso la sorgente (linea libera da pilastri lungo x = 10).
+	_place_player(Vector3(10, 0, 10))
+	var pulled := _spawn(devourer_data, Vector3(10, 0, 2.6))
 	await _wait(1.0)
 	_root(pulled, 0.0)
 	pulled.status.clear_all()
@@ -269,6 +271,8 @@ func _test_status_and_mechanics() -> void:
 	launch.displacement = AttackData.Displacement.LAUNCH
 	launch.displacement_strength = 14.0
 	launch.launch_hit_damage = 12.0
+	pulled.global_position = _local(Vector3(0, 0, -3))
+	await _wait(0.1)
 	pulled.hurtbox.receive_hit(launch)
 	await _wait(0.8)
 	_check(second.health.current_health < second.health.max_health, "il nemico lanciato colpisce un altro nemico")
@@ -369,17 +373,20 @@ func _test_performance() -> void:
 		director._spawn(data, i % points)
 		director._last_point = -1
 	await _wait(1.5)
+	# Tempo reale tra un frame fisico e l'altro (con --fixed-fps il monitor
+	# TIME_PHYSICS_PROCESS include l'attesa e non è affidabile: segna ~20 ms anche a stanza vuota).
 	var total := 0.0
 	var frames := 0
 	var worst := 0.0
 	for i in 180:
+		var started := Time.get_ticks_usec()
 		await physics_frame
-		var ms := Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0
+		var ms := (Time.get_ticks_usec() - started) / 1000.0
 		total += ms
 		worst = maxf(worst, ms)
 		frames += 1
 	var alive := director.alive.size()
-	print("  MISURA  frame fisico medio %.2f ms (peggiore %.2f ms) su %d frame con %d nemici vivi" % [total / frames, worst, frames, alive])
+	print("  MISURA  frame medio %.2f ms (peggiore %.2f ms) su %d frame con %d nemici vivi (headless)" % [total / frames, worst, frames, alive])
 	_check(alive >= 35, "%d nemici vivi durante la misura" % alive)
 	gateway.exit()
 	await _wait(0.2)

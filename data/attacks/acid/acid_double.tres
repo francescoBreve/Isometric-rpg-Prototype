@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_h6825"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_gewev"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_55flj"]
+
+[sub_resource type="Resource" id="Resource_53v5u"]
+script = ExtResource("3_55flj")
+label = "sputo acido"
+offset = Vector3(0.25, 1, -0.9)
+count = 2
+spread_degrees = 16.0
+damage = 8.0
+damage_type = 2
+knockback = 2.0
+hitstop = 0.015
+screen_shake = 0.03
+speed = 10.0
+max_range = 9.0
+projectile_radius = 0.35
+color = Color(0.55, 1, 0.2, 0.95)
+
+[resource]
+script = ExtResource("2_gewev")
+id = &"acid_double"
+display_name = "Doppio sputo"
+form = 1
+tags = Array[StringName]([&"projectile"])
+damage = 8.0
+damage_type = 2
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.12
+active_time = 0.05
+recovery_time = 0.38
+combo_open_time = 0.38
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_55flj")]([SubResource("Resource_53v5u")])
+arm_form = 1
+arm_scale = Vector3(1.1, 1.1, 0.9)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(0.5, 1, 0.22, 0.9)

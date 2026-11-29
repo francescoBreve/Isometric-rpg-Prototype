@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_f0yq8"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_2btif"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_wrjib"]
+
+[sub_resource type="Resource" id="Resource_2gb27"]
+script = ExtResource("3_wrjib")
+label = "proiettile nemico"
+offset = Vector3(0, 1, -0.6)
+knockback = 4.0
+speed = 7.0
+max_range = 22.0
+projectile_radius = 0.35
+color = Color(1, 0.25, 0.2, 0.95)
+
+[resource]
+script = ExtResource("2_2btif")
+id = &"turret_shot"
+display_name = "Colpo della torretta"
+form = 1
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.1
+active_time = 0.05
+recovery_time = 0.25
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_wrjib")]([SubResource("Resource_2gb27")])
+slash_arc_degrees = 0.0

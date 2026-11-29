@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/claws/claw_x.tres" id="1_aswx5"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_hhlqp"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_b2d64"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_3r851"]
+
+[resource]
+script = ExtResource("3_b2d64")
+id = &"claw_flurry"
+display_name = "Raffica"
+tags = Array[StringName]([&"slash"])
+damage = 4.0
+knockback = 0.8
+hitstop = 0.02
+screen_shake = 0.06
+startup_time = 0.05
+active_time = 0.4
+recovery_time = 0.18
+combo_window = 0.3
+lunge_distance = 0.4
+move_speed_multiplier = 0.25
+hit_interval = 0.1
+hitbox_size = Vector3(1.6, 1, 1.1)
+hitbox_offset = Vector3(0, 0.9, -0.8)
+next_light = ExtResource("1_aswx5")
+arm_form = 5
+arm_scale = Vector3(1, 1, 1.1)
+slash_arc_degrees = 110.0
+slash_radius = 1.5
+slash_color = Color(1, 0.8, 0.25, 0.9)

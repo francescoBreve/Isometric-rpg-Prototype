@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_oufdg"]
+
+[resource]
+script = ExtResource("1_oufdg")
+id = &"pinned"
+display_name = "Immobilizzato"
+color = Color(0.7, 0.4, 1, 1)
+duration = 1.5
+roots = true
+stack_visual = 4
+stack_visual_color = Color(0.7, 0.4, 1, 1)

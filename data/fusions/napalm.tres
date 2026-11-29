@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=15 format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/acid_sac.tres" id="1_3e8dk"]
+[ext_resource type="Resource" path="res://data/weapons/flame_gland.tres" id="2_7gq4o"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="3_v4ouv"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_mmm1u"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="5_weo1u"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="6_ifamn"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="7_urmug"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="8_7fnud"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="9_r6ab8"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="10_ye3ny"]
+
+[sub_resource type="Resource" id="Resource_f4cpj"]
+script = ExtResource("6_ifamn")
+base = 1.0
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_pokon"]
+script = ExtResource("5_weo1u")
+status = ExtResource("7_urmug")
+stacks = 2
+intensity = SubResource("Resource_f4cpj")
+
+[sub_resource type="Resource" id="Resource_wkyl4"]
+script = ExtResource("8_7fnud")
+label = "Napalm"
+description = "Le pozze bruciano: {status} x{stacks}, durata +{area_time}%"
+area_duration_multiplier = 1.25
+on_hit_effects = Array[ExtResource("5_weo1u")]([SubResource("Resource_pokon")])
+tint = Color(1, 0.4, 0.05, 0.9)
+
+[sub_resource type="Resource" id="Resource_pkqxs"]
+script = ExtResource("10_ye3ny")
+tags_any = Array[StringName]([&"pool"])
+
+[resource]
+script = ExtResource("9_r6ab8")
+fusion_name = "Napalm"
+description = "Le pozze acide prendono fuoco e infliggono Bruciatura."
+module_weapon = ExtResource("2_7gq4o")
+host_weapon = ExtResource("1_3e8dk")
+selector = SubResource("Resource_pkqxs")
+rule = SubResource("Resource_wkyl4")

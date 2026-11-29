@@ -1,0 +1,173 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_1xfb7"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_uhu6v"]
+[ext_resource type="Resource" path="res://data/statuses/thorn.tres" id="3_7tbp7"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="4_tx3vo"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="5_ikoqr"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="6_0tyxj"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="7_dm3wi"]
+[ext_resource type="Resource" path="res://data/attacks/spine/spine_pin.tres" id="8_uxwr5"]
+[ext_resource type="Resource" path="res://data/attacks/spine/needle_burst.tres" id="9_lusr6"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="10_e06hf"]
+
+[sub_resource type="Resource" id="Resource_o5rdo"]
+script = ExtResource("4_tx3vo")
+base = 3.0
+factor = 0.15
+source = 1
+clamp_enabled = true
+min_value = 3.0
+max_value = 8.0
+
+[sub_resource type="Resource" id="Resource_jlcm6"]
+script = ExtResource("2_uhu6v")
+consume_status = ExtResource("3_7tbp7")
+damage_per_consumed_stack = SubResource("Resource_o5rdo")
+
+[sub_resource type="Resource" id="Resource_1yi8i"]
+script = ExtResource("4_tx3vo")
+base = 1.0
+factor = 1.0
+source = 2
+clamp_enabled = true
+min_value = 1.5
+max_value = 4.0
+
+[sub_resource type="Resource" id="Resource_ltpqd"]
+script = ExtResource("1_1xfb7")
+kind = 2
+label = "detonazione dell'area"
+anchor = 5
+damage = 0.0
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_jlcm6")])
+inherit_attack_effects = false
+radius_value = SubResource("Resource_1yi8i")
+height = 1.4
+duration = 0.1
+color = Color(0.8, 0.92, 0.95, 0.95)
+visual_style = 5
+
+[sub_resource type="Resource" id="Resource_43n12"]
+script = ExtResource("2_uhu6v")
+status = ExtResource("3_7tbp7")
+
+[sub_resource type="Resource" id="Resource_1i02a"]
+script = ExtResource("5_ikoqr")
+label = "Spine e detonazione"
+description = "Ogni colpo lascia {stacks} {status}; a fine area detona le Spine ({radius} m)"
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_43n12")])
+extra_spawns = Array[ExtResource("1_1xfb7")]([SubResource("Resource_ltpqd")])
+
+[sub_resource type="Resource" id="Resource_2u2k7"]
+script = ExtResource("2_uhu6v")
+status = ExtResource("3_7tbp7")
+every_n_hits = 3
+
+[sub_resource type="Resource" id="Resource_4dfdg"]
+script = ExtResource("5_ikoqr")
+label = "Spine lente"
+description = "+{stacks} {status} ogni {effect_n} colpi"
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_2u2k7")])
+
+[sub_resource type="Resource" id="Resource_18qfe"]
+script = ExtResource("2_uhu6v")
+status = ExtResource("3_7tbp7")
+
+[sub_resource type="Resource" id="Resource_durla"]
+script = ExtResource("5_ikoqr")
+label = "Spine"
+description = "Ogni colpo lascia {stacks} {status}"
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_18qfe")])
+
+[sub_resource type="Resource" id="Resource_731c3"]
+script = ExtResource("4_tx3vo")
+base = 2.0
+factor = 0.2
+source = 1
+clamp_enabled = true
+min_value = 2.0
+max_value = 6.0
+
+[sub_resource type="Resource" id="Resource_i10yv"]
+script = ExtResource("2_uhu6v")
+status = ExtResource("3_7tbp7")
+
+[sub_resource type="Resource" id="Resource_3gebx"]
+script = ExtResource("1_1xfb7")
+label = "ago laterale"
+anchor = 3
+offset = Vector3(0, 1, 0)
+count = 2
+spread_degrees = 120.0
+damage_value = SubResource("Resource_731c3")
+knockback = 0.5
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_i10yv")])
+inherit_attack_effects = false
+speed = 20.0
+max_range = 4.0
+projectile_radius = 0.1
+color = Color(0.8, 0.92, 0.95, 0.95)
+visual_style = 6
+
+[sub_resource type="Resource" id="Resource_yhjdf"]
+script = ExtResource("2_uhu6v")
+status = ExtResource("3_7tbp7")
+
+[sub_resource type="Resource" id="Resource_svn2d"]
+script = ExtResource("5_ikoqr")
+label = "Aghi laterali"
+description = "Ogni proiettile lascia {stacks} {status} e all'impatto rilascia {count} aghi laterali"
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_yhjdf")])
+extra_spawns = Array[ExtResource("1_1xfb7")]([SubResource("Resource_3gebx")])
+
+[sub_resource type="Resource" id="Resource_bj4o4"]
+script = ExtResource("4_tx3vo")
+base = 3.0
+factor = 0.25
+source = 1
+clamp_enabled = true
+min_value = 3.0
+max_value = 12.0
+
+[sub_resource type="Resource" id="Resource_3qrx2"]
+script = ExtResource("2_uhu6v")
+consume_status = ExtResource("3_7tbp7")
+damage_per_consumed_stack = SubResource("Resource_bj4o4")
+
+[sub_resource type="Resource" id="Resource_0hm3x"]
+script = ExtResource("7_dm3wi")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_iso68"]
+script = ExtResource("5_ikoqr")
+label = "Detonazione"
+description = "Detona le Spine dei bersagli colpiti ({per_stack} danni per carica)"
+selector = SubResource("Resource_0hm3x")
+on_hit_effects = Array[ExtResource("2_uhu6v")]([SubResource("Resource_3qrx2")])
+
+[sub_resource type="Resource" id="Resource_nq1lj"]
+script = ExtResource("6_0tyxj")
+display_name = "Spine"
+tint = Color(0.8, 0.92, 0.95, 0.7)
+melee_rule = SubResource("Resource_durla")
+projectile_rule = SubResource("Resource_svn2d")
+area_rule = SubResource("Resource_1i02a")
+channel_rule = SubResource("Resource_4dfdg")
+tag_rules = Array[ExtResource("5_ikoqr")]([SubResource("Resource_iso68")])
+
+[resource]
+script = ExtResource("10_e06hf")
+id = &"spine_launcher"
+display_name = "Lanciaspine dorsale"
+description = "Distanza: marchia con le Spine, poi le fa detonare."
+root_light = ExtResource("9_lusr6")
+root_heavy = ExtResource("8_uxwr5")
+module_effect = SubResource("Resource_nq1lj")
+arm_color = Color(0.5, 0.48, 0.42, 1)
+arm_emission = Color(0.7, 0.8, 0.85, 1)
+rest_form = 8
+rest_scale = Vector3(1, 1, 0.7)
+growth_shape = 8
+growth_color = Color(0.8, 0.92, 0.95, 1)

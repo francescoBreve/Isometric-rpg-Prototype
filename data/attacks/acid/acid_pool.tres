@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=6 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/acid/acid_burst.tres" id="1_5ro41"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_6gnsx"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_el7y2"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_34lq1"]
+
+[sub_resource type="Resource" id="Resource_omtju"]
+script = ExtResource("4_34lq1")
+kind = 1
+label = "pozza acida"
+offset = Vector3(0, 0, -2.6)
+damage = 4.0
+damage_type = 2
+knockback = 0.0
+radius = 1.7
+height = 0.6
+duration = 4.0
+hit_interval = 0.5
+color = Color(0.45, 0.95, 0.2, 0.55)
+visual_style = 4
+
+[resource]
+script = ExtResource("3_el7y2")
+id = &"acid_pool"
+display_name = "Pozza acida"
+form = 2
+tags = Array[StringName]([&"area", &"pool", &"opener"])
+damage = 4.0
+damage_type = 2
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.25
+active_time = 0.05
+recovery_time = 0.35
+combo_open_time = 0.2
+combo_window = 0.5
+lunge_distance = 0.0
+move_speed_multiplier = 0.3
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_34lq1")]([SubResource("Resource_omtju")])
+next_heavy = ExtResource("1_5ro41")
+arm_form = 1
+arm_scale = Vector3(1.4, 1.4, 1)
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.5, 1, 0.22, 0.9)

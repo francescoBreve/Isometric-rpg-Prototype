@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=8 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/tentacle/tentacle_crush.tres" id="1_xyol8"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_5n60q"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_h4kvt"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_fawo4"]
+[ext_resource type="Resource" path="res://data/statuses/entangled.tres" id="5_qk01y"]
+
+[sub_resource type="Resource" id="Resource_3f62m"]
+script = ExtResource("2_5n60q")
+status = ExtResource("5_qk01y")
+
+[sub_resource type="Resource" id="Resource_g7bqe"]
+script = ExtResource("4_fawo4")
+kind = 1
+label = "campo di tentacoli"
+offset = Vector3(0, 0, -3)
+damage = 4.0
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_5n60q")]([SubResource("Resource_3f62m")])
+radius = 2.0
+height = 1.0
+duration = 3.0
+hit_interval = 0.5
+color = Color(0.3, 0.75, 0.6, 0.45)
+visual_style = 4
+
+[resource]
+script = ExtResource("3_h4kvt")
+id = &"tentacle_field"
+display_name = "Campo di tentacoli"
+form = 2
+tags = Array[StringName]([&"area", &"pool", &"opener"])
+damage = 4.0
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.25
+active_time = 0.05
+recovery_time = 0.35
+combo_open_time = 0.2
+combo_window = 0.5
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_fawo4")]([SubResource("Resource_g7bqe")])
+next_heavy = ExtResource("1_xyol8")
+arm_form = 9
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.3, 0.75, 0.6, 0.9)

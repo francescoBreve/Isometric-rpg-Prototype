@@ -1,0 +1,124 @@
+extends SceneTree
+## Generatore una tantum dei dati del prototipo 04 (nemici dell'orda e HordeConfig).
+
+var errors := 0
+
+
+func _initialize() -> void:
+	for dir in ["res://data/enemies/horde", "res://data/horde"]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+	build()
+	print("BUILD %s (%d errori)" % ["OK" if errors == 0 else "FALLITO", errors])
+	quit(1 if errors > 0 else 0)
+
+
+func save(res: Resource, path: String) -> Resource:
+	var err := ResourceSaver.save(res, path)
+	if err != OK:
+		errors += 1
+		push_error("Salvataggio fallito: " + path)
+	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
+
+
+func attack(path: String, opts: Dictionary) -> AttackData:
+	var a := AttackData.new()
+	for key: String in opts:
+		if key == "spawns" or key == "tags":
+			(a.get(key) as Array).assign(opts[key])
+		else:
+			a.set(key, opts[key])
+	return save(a, path) as AttackData
+
+
+func shot(count: int, spread: float, damage: float) -> AttackSpawn:
+	var s := AttackSpawn.new()
+	s.label = "proiettile di biomassa"
+	s.offset = Vector3(0, 1.3, -0.6)
+	s.count = count
+	s.spread_degrees = spread
+	s.speed = 6.0
+	s.max_range = 18.0
+	s.projectile_radius = 0.35
+	s.damage = damage
+	s.damage_type = DamageType.Type.BIO
+	s.knockback = 4.0
+	s.hitstop = 0.03
+	s.screen_shake = 0.15
+	s.color = Color(0.75, 1.0, 0.3, 0.95)
+	return s
+
+
+func build() -> void:
+	var slash := attack("res://data/enemies/horde/devourer_slash.tres", {id = &"devourer_slash", display_name = "Fendente del Divoratore",
+		damage = 12.0, knockback = 6.0, startup_time = 0.6, active_time = 0.12, recovery_time = 0.6,
+		hitbox_size = Vector3(2.0, 1.2, 1.8), hitbox_offset = Vector3(0, 0.9, -1.1), lunge_distance = 0.0,
+		hitstop = 0.05, screen_shake = 0.25})
+	var leap := attack("res://data/enemies/horde/devourer_leap.tres", {id = &"devourer_leap", display_name = "Balzo del Divoratore",
+		damage = 16.0, knockback = 8.0, startup_time = 0.9, active_time = 0.3, recovery_time = 0.8, lunge_distance = 4.0,
+		hitbox_shape = AttackData.HitboxShape.SPHERE, hitbox_size = Vector3(1.2, 1.2, 1.2), hitbox_offset = Vector3(0, 0.7, -0.6),
+		hitstop = 0.06, screen_shake = 0.3})
+	var spit := attack("res://data/enemies/horde/spitter_shot.tres", {id = &"spitter_shot", display_name = "Sputo dello Sputatore",
+		form = AttackData.Form.PROJECTILE, melee_hitbox_enabled = false, damage = 10.0, startup_time = 0.7, active_time = 0.05,
+		recovery_time = 0.6, lunge_distance = 0.0, spawns = [shot(1, 0.0, 10.0)]})
+	var fan := attack("res://data/enemies/horde/spitter_fan.tres", {id = &"spitter_fan", display_name = "Raffica dello Sputatore",
+		form = AttackData.Form.PROJECTILE, melee_hitbox_enabled = false, damage = 8.0, startup_time = 0.85, active_time = 0.05,
+		recovery_time = 0.8, lunge_distance = 0.0, spawns = [shot(3, 30.0, 8.0)]})
+
+	var devourer := EnemyData.new()
+	devourer.id = &"devourer"
+	devourer.display_name = "Divoratore"
+	devourer.scene = load("res://scenes/enemies/devourer.tscn")
+	devourer.max_health = 60.0
+	devourer.move_speed = 4.9
+	devourer.poise_threshold = 18.0
+	devourer.poise_decay = 30.0
+	devourer.stagger_time = 0.5
+	devourer.attack = slash
+	devourer.attack_range = 2.0
+	devourer.attack_cooldown = 0.8
+	devourer.alt_attack = leap
+	devourer.alt_min_range = 3.0
+	devourer.alt_max_range = 6.0
+	devourer.alt_cooldown = 4.0
+	devourer.body_shape = EnemyData.BodyShape.WIDE
+	devourer.body_size = Vector3(1.3, 0.9, 1.3)
+	devourer.body_color = Color(0.45, 0.12, 0.12)
+	devourer.accent_color = Color(0.95, 0.75, 0.6)
+	devourer.cost = 4.0
+	devourer.base_weight = 1.0
+	devourer = save(devourer, "res://data/enemies/horde/devourer.tres") as EnemyData
+
+	var spitter := EnemyData.new()
+	spitter.id = &"spitter"
+	spitter.display_name = "Sputatore"
+	spitter.scene = load("res://scenes/enemies/spitter.tscn")
+	spitter.max_health = 30.0
+	spitter.move_speed = 3.8
+	spitter.knockback_scale = 0.4
+	spitter.preferred_min_distance = 7.0
+	spitter.preferred_max_distance = 10.0
+	spitter.retreat_distance = 5.0
+	spitter.poise_threshold = 10.0
+	spitter.poise_decay = 20.0
+	spitter.attack = spit
+	spitter.attack_range = 12.0
+	spitter.attack_cooldown = 1.6
+	spitter.alt_attack = fan
+	spitter.alt_cooldown = 4.0
+	spitter.alt_min_level = 4
+	spitter.alt_chance = 0.5
+	spitter.body_shape = EnemyData.BodyShape.TALL
+	spitter.body_size = Vector3(0.9, 1.8, 0.9)
+	spitter.body_color = Color(0.3, 0.35, 0.15)
+	spitter.accent_color = Color(0.75, 1.0, 0.3)
+	spitter.telegraph_color = Color(0.8, 1.0, 0.2, 0.55)
+	spitter.cost = 5.0
+	spitter.base_weight = 0.6
+	spitter.weight_per_level = 0.25
+	spitter.min_level = 2
+	spitter.max_share = 0.35
+	spitter = save(spitter, "res://data/enemies/horde/spitter.tres") as EnemyData
+
+	var config := HordeConfig.new()
+	config.enemies.assign([devourer, spitter])
+	save(config, "res://data/horde/horde_config.tres")

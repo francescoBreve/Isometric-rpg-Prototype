@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_lda2r"]
+
+[resource]
+script = ExtResource("1_lda2r")
+id = &"larva"
+display_name = "Larva"
+color = Color(0.8, 0.5, 1, 1)
+duration = 6.0
+stack_mode = 1
+max_stacks = 6
+tick_interval = 0.5
+tick_damage = 1.0
+tick_damage_type = 4
+stack_visual = 2
+stack_visual_color = Color(0.85, 0.6, 1, 1)

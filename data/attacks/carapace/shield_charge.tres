@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_q75pi"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="2_e4c5l"]
+[ext_resource type="Resource" path="res://data/statuses/stun.tres" id="3_inw78"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_l1n03"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="5_1q1ev"]
+
+[sub_resource type="Resource" id="Resource_hj1pl"]
+script = ExtResource("2_e4c5l")
+base = 0.8
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_kdx22"]
+script = ExtResource("1_q75pi")
+status = ExtResource("3_inw78")
+duration = SubResource("Resource_hj1pl")
+
+[resource]
+script = ExtResource("4_l1n03")
+id = &"shield_charge"
+display_name = "Carica dello scudo"
+tags = Array[StringName]([&"thrust", &"finisher"])
+damage = 18.0
+knockback = 14.0
+on_hit_effects = Array[ExtResource("1_q75pi")]([SubResource("Resource_kdx22")])
+hitstop = 0.07
+screen_shake = 0.35
+startup_time = 0.15
+active_time = 0.2
+recovery_time = 0.45
+combo_open_time = 0.45
+combo_window = 0.0
+lunge_distance = 3.5
+move_speed_multiplier = 0.25
+hitbox_size = Vector3(1.6, 1.2, 1.2)
+hitbox_offset = Vector3(0, 0.9, -0.9)
+super_armor = true
+arm_form = 10
+arm_scale = Vector3(1.2, 1.2, 1)
+swing_style = 3
+slash_arc_degrees = 60.0
+slash_radius = 1.6
+slash_color = Color(0.65, 0.75, 0.9, 0.9)

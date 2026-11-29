@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=7 format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/blade_arm.tres" id="1_m7ryr"]
+[ext_resource type="Resource" path="res://data/weapons/flame_gland.tres" id="2_vp6i7"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="3_8vh1g"]
+[ext_resource type="Resource" path="res://data/attacks/fusion/incandescent_thrust.tres" id="4_2iqpw"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="5_6ylyp"]
+
+[sub_resource type="Resource" id="Resource_t3bs8"]
+script = ExtResource("3_8vh1g")
+original_id = &"light_light_heavy"
+attack = ExtResource("4_2iqpw")
+
+[resource]
+script = ExtResource("5_6ylyp")
+fusion_name = "Lama Incandescente"
+description = "Lo spuntone (L-L-H) diventa un affondo incandescente che lascia una linea di fuoco."
+module_weapon = ExtResource("2_vp6i7")
+host_weapon = ExtResource("1_m7ryr")
+mode = 1
+replacements = Array[ExtResource("3_8vh1g")]([SubResource("Resource_t3bs8")])

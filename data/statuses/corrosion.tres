@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_jis2r"]
+
+[resource]
+script = ExtResource("1_jis2r")
+id = &"corrosion"
+display_name = "Corrosione"
+color = Color(0.55, 0.95, 0.2, 1)
+duration = 4.0
+stack_mode = 1
+max_stacks = 4
+damage_taken_bonus = 0.12

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_tb2ei"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_q8pkj"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_jedw8"]
+
+[resource]
+script = ExtResource("2_q8pkj")
+id = &"devourer_leap"
+display_name = "Balzo del Divoratore"
+damage = 16.0
+knockback = 8.0
+hitstop = 0.06
+screen_shake = 0.3
+startup_time = 0.9
+active_time = 0.3
+recovery_time = 0.8
+lunge_distance = 4.0
+hitbox_shape = 1
+hitbox_size = Vector3(1.2, 1.2, 1.2)
+hitbox_offset = Vector3(0, 0.7, -0.6)

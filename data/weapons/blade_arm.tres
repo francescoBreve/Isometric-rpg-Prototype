@@ -1,0 +1,187 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_c8trl"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="2_toego"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_p8j4q"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="4_dc546"]
+[ext_resource type="Resource" path="res://data/statuses/bleed.tres" id="5_rw5la"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="6_ibafp"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="7_1k0nw"]
+[ext_resource type="Resource" path="res://data/attacks/heavy_1.tres" id="8_30w6n"]
+[ext_resource type="Resource" path="res://data/attacks/light_1.tres" id="9_h0acj"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="10_fi3c8"]
+
+[sub_resource type="Resource" id="Resource_uw56h"]
+script = ExtResource("2_toego")
+base = 4.0
+factor = 0.35
+source = 1
+clamp_enabled = true
+min_value = 4.0
+max_value = 20.0
+
+[sub_resource type="Resource" id="Resource_bsakf"]
+script = ExtResource("2_toego")
+base = 0.6
+factor = 0.45
+source = 2
+clamp_enabled = true
+min_value = 1.0
+max_value = 3.0
+
+[sub_resource type="Resource" id="Resource_3gqsu"]
+script = ExtResource("1_c8trl")
+kind = 2
+label = "spuntoni ossei"
+anchor = 5
+damage_value = SubResource("Resource_uw56h")
+knockback = 5.0
+knockback_mode = 1
+hitstop = 0.03
+screen_shake = 0.12
+radius_value = SubResource("Resource_bsakf")
+duration = 0.25
+color = Color(0.95, 0.9, 0.78, 0.95)
+visual_style = 5
+
+[sub_resource type="Resource" id="Resource_ptoyh"]
+script = ExtResource("4_dc546")
+label = "Spuntoni"
+description = "Spuntoni ossei a fine area ({radius} m, {spawn_damage} danni)"
+extra_spawns = Array[ExtResource("1_c8trl")]([SubResource("Resource_3gqsu")])
+
+[sub_resource type="Resource" id="Resource_3d5w1"]
+script = ExtResource("2_toego")
+base = 3.0
+factor = 1.5
+source = 1
+clamp_enabled = true
+min_value = 3.0
+max_value = 20.0
+
+[sub_resource type="Resource" id="Resource_doe6w"]
+script = ExtResource("1_c8trl")
+label = "fendente osseo"
+every_n_hits = 3
+offset = Vector3(0, 1, -0.8)
+damage_value = SubResource("Resource_3d5w1")
+inherit_attack_effects = false
+speed = 14.0
+max_range = 7.0
+pierce = 2
+projectile_radius = 0.45
+color = Color(0.95, 0.9, 0.78, 0.95)
+visual_style = 1
+
+[sub_resource type="Resource" id="Resource_spmpo"]
+script = ExtResource("4_dc546")
+label = "Fendenti volanti"
+description = "Ogni {n} colpi un fendente osseo ({spawn_damage} danni)"
+extra_spawns = Array[ExtResource("1_c8trl")]([SubResource("Resource_doe6w")])
+
+[sub_resource type="Resource" id="Resource_ljwgg"]
+script = ExtResource("2_toego")
+base = 0.4
+factor = 0.06
+source = 1
+clamp_enabled = true
+min_value = 0.5
+max_value = 2.5
+
+[sub_resource type="Resource" id="Resource_tqmhh"]
+script = ExtResource("3_p8j4q")
+status = ExtResource("5_rw5la")
+intensity = SubResource("Resource_ljwgg")
+
+[sub_resource type="Resource" id="Resource_88bp7"]
+script = ExtResource("4_dc546")
+label = "Lama ossea"
+description = "+{hitbox}% portata, {status} x{stacks} (intensità {intensity})"
+hitbox_scale = 1.2
+on_hit_effects = Array[ExtResource("3_p8j4q")]([SubResource("Resource_tqmhh")])
+
+[sub_resource type="Resource" id="Resource_cvvor"]
+script = ExtResource("2_toego")
+base = 0.5
+factor = 0.05
+source = 1
+clamp_enabled = true
+min_value = 0.5
+max_value = 2.0
+
+[sub_resource type="Resource" id="Resource_45vkf"]
+script = ExtResource("3_p8j4q")
+status = ExtResource("5_rw5la")
+intensity = SubResource("Resource_cvvor")
+
+[sub_resource type="Resource" id="Resource_bdtim"]
+script = ExtResource("4_dc546")
+label = "Schegge ossee"
+description = "Perforazione +{pierce}, {status} x{stacks}"
+pierce_add = 1
+on_hit_effects = Array[ExtResource("3_p8j4q")]([SubResource("Resource_45vkf")])
+
+[sub_resource type="Resource" id="Resource_ljarj"]
+script = ExtResource("2_toego")
+base = 6.0
+factor = 0.35
+source = 1
+clamp_enabled = true
+min_value = 6.0
+max_value = 25.0
+
+[sub_resource type="Resource" id="Resource_mevyc"]
+script = ExtResource("2_toego")
+base = 2.0
+factor = 0.35
+source = 2
+clamp_enabled = true
+min_value = 2.2
+max_value = 4.0
+
+[sub_resource type="Resource" id="Resource_2ofh8"]
+script = ExtResource("1_c8trl")
+kind = 2
+label = "fendente circolare"
+delay = 0.05
+damage_value = SubResource("Resource_ljarj")
+knockback = 6.0
+knockback_mode = 1
+hitstop = 0.04
+screen_shake = 0.2
+radius_value = SubResource("Resource_mevyc")
+height = 1.4
+color = Color(0.95, 0.9, 0.78, 0.95)
+visual_style = 3
+
+[sub_resource type="Resource" id="Resource_n1yws"]
+script = ExtResource("7_1k0nw")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_dnpqy"]
+script = ExtResource("4_dc546")
+label = "Fendente circolare"
+description = "Fendente circolare attorno al giocatore ({radius} m, {spawn_damage} danni)"
+selector = SubResource("Resource_n1yws")
+extra_spawns = Array[ExtResource("1_c8trl")]([SubResource("Resource_2ofh8")])
+
+[sub_resource type="Resource" id="Resource_e0l6d"]
+script = ExtResource("6_ibafp")
+display_name = "Taglio osseo"
+tint = Color(0.95, 0.9, 0.78, 0.55)
+melee_rule = SubResource("Resource_88bp7")
+projectile_rule = SubResource("Resource_bdtim")
+area_rule = SubResource("Resource_ptoyh")
+channel_rule = SubResource("Resource_spmpo")
+tag_rules = Array[ExtResource("4_dc546")]([SubResource("Resource_dnpqy")])
+
+[resource]
+script = ExtResource("10_fi3c8")
+id = &"blade_arm"
+display_name = "Braccio-lama"
+description = "Lama di biomassa rapida, da mischia."
+root_light = ExtResource("9_h0acj")
+root_heavy = ExtResource("8_30w6n")
+module_effect = SubResource("Resource_e0l6d")
+growth_shape = 2
+growth_color = Color(0.93, 0.88, 0.75, 1)

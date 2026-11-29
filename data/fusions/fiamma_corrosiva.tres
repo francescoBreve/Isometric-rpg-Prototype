@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/fusions/corrosive_flame_behavior.gd" id="1_6a3vv"]
+[ext_resource type="Resource" path="res://data/spawns/corrosive_burst.tres" id="2_2ry7x"]
+[ext_resource type="Resource" path="res://data/weapons/flame_gland.tres" id="3_rf2oy"]
+[ext_resource type="Resource" path="res://data/weapons/acid_sac.tres" id="4_kinvi"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="5_j3q81"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="6_0w8ht"]
+
+[resource]
+script = ExtResource("6_0w8ht")
+fusion_name = "Fiamma Corrosiva"
+description = "Un bersaglio corroso colpito dal fuoco esplode e consuma la Corrosione."
+module_weapon = ExtResource("4_kinvi")
+host_weapon = ExtResource("3_rf2oy")
+behavior = ExtResource("1_6a3vv")
+behavior_params = {
+"burst": ExtResource("2_2ry7x"),
+"cooldown": 1.0,
+"damage_per_stack": 8.0,
+"min_stacks": 2
+}

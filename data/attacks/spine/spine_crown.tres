@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_qhywo"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_wvopg"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_00mhi"]
+[ext_resource type="Resource" path="res://data/statuses/thorn.tres" id="4_g21d7"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="5_nft1o"]
+
+[sub_resource type="Resource" id="Resource_i10yv"]
+script = ExtResource("1_qhywo")
+status = ExtResource("4_g21d7")
+
+[sub_resource type="Resource" id="Resource_ne824"]
+script = ExtResource("3_00mhi")
+label = "ago"
+offset = Vector3(0.25, 1, -0.9)
+count = 8
+spread_degrees = 360.0
+damage = 4.0
+knockback = 1.0
+on_hit_effects = Array[ExtResource("1_qhywo")]([SubResource("Resource_i10yv")])
+speed = 26.0
+max_range = 11.0
+projectile_radius = 0.12
+color = Color(0.8, 0.92, 0.95, 0.95)
+visual_style = 6
+
+[sub_resource type="Resource" id="Resource_an2vf"]
+script = ExtResource("5_nft1o")
+base = 4.0
+factor = 0.2
+source = 1
+clamp_enabled = true
+min_value = 4.0
+max_value = 10.0
+
+[sub_resource type="Resource" id="Resource_nmebr"]
+script = ExtResource("1_qhywo")
+consume_status = ExtResource("4_g21d7")
+damage_per_consumed_stack = SubResource("Resource_an2vf")
+
+[sub_resource type="Resource" id="Resource_jtdv2"]
+script = ExtResource("3_00mhi")
+kind = 2
+label = "detonazione della corona"
+delay = 0.35
+damage = 0.0
+knockback = 0.0
+hitstop = 0.05
+screen_shake = 0.3
+on_hit_effects = Array[ExtResource("1_qhywo")]([SubResource("Resource_nmebr")])
+inherit_attack_effects = false
+radius = 6.0
+height = 1.6
+duration = 0.12
+color = Color(0.8, 0.92, 0.95, 0.95)
+visual_style = 3
+
+[resource]
+script = ExtResource("2_wvopg")
+id = &"spine_crown"
+display_name = "Corona di spine"
+form = 1
+tags = Array[StringName]([&"detonate", &"finisher"])
+damage = 4.0
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.2
+active_time = 0.1
+recovery_time = 0.5
+combo_open_time = 0.5
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_00mhi")]([SubResource("Resource_ne824"), SubResource("Resource_jtdv2")])
+arm_form = 8
+arm_scale = Vector3(1, 1, 1)
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.8, 0.92, 0.95, 0.95)

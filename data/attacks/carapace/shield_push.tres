@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/carapace/shield_charge.tres" id="1_x5e61"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_w88ua"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_ie5s8"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_wu4je"]
+
+[resource]
+script = ExtResource("3_ie5s8")
+id = &"shield_push"
+display_name = "Spinta dello scudo"
+knockback = 11.0
+screen_shake = 0.12
+startup_time = 0.1
+active_time = 0.1
+recovery_time = 0.25
+lunge_distance = 0.8
+move_speed_multiplier = 0.25
+hitbox_size = Vector3(1.6, 1.2, 1.2)
+hitbox_offset = Vector3(0, 0.9, -0.9)
+next_light = ExtResource("1_x5e61")
+arm_form = 10
+arm_scale = Vector3(1.2, 1.2, 1)
+swing_style = 3
+slash_arc_degrees = 60.0
+slash_radius = 1.6
+slash_color = Color(0.65, 0.75, 0.9, 0.9)

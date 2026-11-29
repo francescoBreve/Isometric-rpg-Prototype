@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/claws/claw_back.tres" id="1_dtcd6"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_1k2jt"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_33gmn"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_lqff8"]
+
+[resource]
+script = ExtResource("3_33gmn")
+id = &"claw_swipe"
+display_name = "Graffio"
+tags = Array[StringName]([&"slash", &"opener"])
+damage = 6.0
+knockback = 1.5
+hitstop = 0.02
+screen_shake = 0.06
+startup_time = 0.04
+active_time = 0.06
+recovery_time = 0.14
+combo_open_time = 0.05
+combo_window = 0.28
+lunge_distance = 0.4
+move_speed_multiplier = 0.25
+hitbox_size = Vector3(1.6, 1, 1.1)
+hitbox_offset = Vector3(0, 0.9, -0.8)
+next_light = ExtResource("1_dtcd6")
+arm_form = 5
+arm_scale = Vector3(1, 1, 1.1)
+slash_arc_degrees = 110.0
+slash_radius = 1.5
+slash_color = Color(1, 0.8, 0.25, 0.9)

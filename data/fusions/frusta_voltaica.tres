@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=14 format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/whip_tail.tres" id="1_toqjm"]
+[ext_resource type="Resource" path="res://data/weapons/bio_organ.tres" id="2_o04i4"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="3_nqdbn"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_15p8q"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="5_1v3lm"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="6_4aved"]
+[ext_resource type="Resource" path="res://data/statuses/shock.tres" id="7_i4u4u"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="8_6rd86"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="9_gijuv"]
+
+[sub_resource type="Resource" id="Resource_6al4w"]
+script = ExtResource("5_1v3lm")
+factor = 0.5
+source = 1
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_3qolc"]
+script = ExtResource("6_4aved")
+status = ExtResource("7_i4u4u")
+
+[sub_resource type="Resource" id="Resource_fqetr"]
+script = ExtResource("4_15p8q")
+kind = 3
+label = "catena voltaica"
+anchor = 2
+only_on_critical = true
+damage_value = SubResource("Resource_6al4w")
+damage_type = 3
+on_hit_effects = Array[ExtResource("6_4aved")]([SubResource("Resource_3qolc")])
+inherit_attack_effects = false
+chain_jumps = 3
+chain_radius = 6.0
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_kwfu1"]
+script = ExtResource("8_6rd86")
+label = "Frusta Voltaica"
+description = "I critici della punta lanciano una catena da {jumps} rimbalzi ({spawn_damage} danni)"
+extra_spawns = Array[ExtResource("4_15p8q")]([SubResource("Resource_fqetr")])
+
+[resource]
+script = ExtResource("9_gijuv")
+fusion_name = "Frusta Voltaica"
+description = "I colpi critici della punta lanciano anche una catena elettrica da 3 rimbalzi."
+module_weapon = ExtResource("2_o04i4")
+host_weapon = ExtResource("1_toqjm")
+rule = SubResource("Resource_kwfu1")

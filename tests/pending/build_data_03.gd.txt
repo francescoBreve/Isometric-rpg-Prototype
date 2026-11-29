@@ -1,0 +1,676 @@
+extends SceneTree
+## Generatore una tantum dei dati del prototipo 03 (8 armi, status, nemici, fusioni).
+## Crea SOLO file nuovi: i .tres del prototipo 02 non vengono toccati.
+
+const DMG := ScaledValue.Source.HOST_DAMAGE
+const HB := ScaledValue.Source.HOST_HITBOX_SIZE
+const K := AttackSpawn.Kind
+const ANC := AttackSpawn.Anchor
+const VS := AttackSpawn.VisualStyle
+const SH := AttackSpawn.AreaShape
+const FORM := AttackData.Form
+const ARM := AttackData.ArmForm
+const SW := AttackData.SwingStyle
+const DISP := AttackData.Displacement
+const DT := DamageType.Type
+const GS := WeaponData.GrowthShape
+
+var errors := 0
+var existing_before: PackedStringArray = []
+
+
+func _initialize() -> void:
+	for dir in ["statuses", "enemies", "spawns", "weapons", "fusions", "attacks/whip", "attacks/claws", "attacks/fist",
+			"attacks/organ", "attacks/spine", "attacks/tentacle", "attacks/carapace", "attacks/nest", "attacks/fusion"]:
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://data/" + dir))
+	build()
+	print("BUILD %s (%d errori)" % ["OK" if errors == 0 else "FALLITO", errors])
+	quit(1 if errors > 0 else 0)
+
+
+func save(res: Resource, path: String) -> Resource:
+	if FileAccess.file_exists(path):
+		errors += 1
+		push_error("Il file esiste già, non lo sovrascrivo: " + path)
+		return load(path)
+	var err := ResourceSaver.save(res, path)
+	if err != OK:
+		errors += 1
+		push_error("Salvataggio fallito: %s (%d)" % [path, err])
+	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_REPLACE)
+
+
+func V(base: float, factor: float = 0.0, source: ScaledValue.Source = ScaledValue.Source.NONE, mn: float = -INF, mx: float = INF) -> ScaledValue:
+	return ScaledValue.make(base, factor, source, mn, mx)
+
+
+func _set_all(target: Object, opts: Dictionary, arrays: Array) -> void:
+	for key: String in opts:
+		if arrays.has(key):
+			(target.get(key) as Array).assign(opts[key])
+		else:
+			target.set(key, opts[key])
+
+
+func ST(id: StringName, name: String, color: Color, opts: Dictionary) -> StatusEffectData:
+	var s := StatusEffectData.new()
+	s.id = id
+	s.display_name = name
+	s.color = color
+	_set_all(s, opts, [])
+	return save(s, "res://data/statuses/%s.tres" % id) as StatusEffectData
+
+
+func F(opts: Dictionary) -> HitEffect:
+	var e := HitEffect.new()
+	_set_all(e, opts, [])
+	return e
+
+
+func S(kind: AttackSpawn.Kind, opts: Dictionary) -> AttackSpawn:
+	var s := AttackSpawn.new()
+	s.kind = kind
+	_set_all(s, opts, ["on_hit_effects", "end_spawns", "path_spawns"])
+	return s
+
+
+func A(path: String, opts: Dictionary) -> AttackData:
+	var a := AttackData.new()
+	_set_all(a, opts, ["tags", "spawns", "on_hit_effects"])
+	return save(a, path) as AttackData
+
+
+func R(label: String, description: String, opts: Dictionary) -> ModuleRule:
+	var r := ModuleRule.new()
+	r.label = label
+	r.description = description
+	_set_all(r, opts, ["on_hit_effects", "extra_spawns"])
+	return r
+
+
+func tags_selector(tags: Array[StringName]) -> AttackSelector:
+	var s := AttackSelector.new()
+	s.tags_any = tags
+	return s
+
+
+func module(name: String, tint: Color, rules: Dictionary) -> ModuleEffect:
+	var m := ModuleEffect.new()
+	m.display_name = name
+	m.tint = tint
+	m.global_rule = rules.get("global")
+	m.melee_rule = rules["melee"]
+	m.projectile_rule = rules["projectile"]
+	m.area_rule = rules["area"]
+	m.channel_rule = rules["channel"]
+	m.tag_rules.assign(rules.get("tags", []))
+	return m
+
+
+func weapon(id: StringName, name: String, description: String, light: AttackData, heavy: AttackData, effect: ModuleEffect, look: Dictionary) -> WeaponData:
+	var w := WeaponData.new()
+	w.id = id
+	w.display_name = name
+	w.description = description
+	w.root_light = light
+	w.root_heavy = heavy
+	w.module_effect = effect
+	_set_all(w, look, [])
+	return save(w, "res://data/weapons/%s.tres" % id) as WeaponData
+
+
+## Valori comuni di un attacco melee; opts sovrascrive.
+func melee(opts: Dictionary) -> Dictionary:
+	var base := {form = FORM.MELEE, startup_time = 0.1, active_time = 0.1, recovery_time = 0.25, combo_open_time = 0.1,
+		combo_window = 0.35, lunge_distance = 0.4, move_speed_multiplier = 0.25, hitstop = 0.04, screen_shake = 0.12}
+	base.merge(opts, true)
+	return base
+
+
+## Valori comuni di un attacco che colpisce solo con gli spawn.
+func ranged(opts: Dictionary) -> Dictionary:
+	var base := {melee_hitbox_enabled = false, startup_time = 0.1, active_time = 0.05, recovery_time = 0.25,
+		combo_open_time = 0.1, combo_window = 0.35, lunge_distance = 0.0, move_speed_multiplier = 0.5,
+		hitstop = 0.0, screen_shake = 0.0, slash_arc_degrees = 0.0}
+	base.merge(opts, true)
+	return base
+
+
+func build() -> void:
+	var burn: StatusEffectData = load("res://data/statuses/burn.tres")
+
+	# --- Status -------------------------------------------------------------------
+	var stun := ST(&"stun", "Stordimento", Color(1.0, 0.95, 0.5), {duration = 1.5, stuns = true})
+	var frenzy := ST(&"frenzy", "Frenesia", Color(1.0, 0.75, 0.2), {duration = 4.0, stack_mode = StatusEffectData.StackMode.STACK,
+		max_stacks = 6, attack_speed_bonus = 0.08, clears_on_combo_reset = true})
+	var armor := ST(&"armor", "Corazza", Color(0.65, 0.75, 0.9), {duration = 5.0, stack_mode = StatusEffectData.StackMode.STACK,
+		max_stacks = 4, damage_taken_bonus = -0.05})
+	var shock := ST(&"shock", "Shock", Color(0.55, 0.85, 1.0), {duration = 4.0, stack_mode = StatusEffectData.StackMode.STACK,
+		max_stacks = 5, overflow_at_stacks = 5, overflow_status = stun, consume_on_overflow = true,
+		stack_visual = StatusEffectData.StackVisual.SPARKS, stack_visual_color = Color(0.6, 0.9, 1.0)})
+	var thorn := ST(&"thorn", "Spina", Color(0.8, 0.92, 0.95), {duration = 8.0, stack_mode = StatusEffectData.StackMode.STACK,
+		max_stacks = 10, stack_visual = StatusEffectData.StackVisual.NEEDLES, stack_visual_color = Color(0.85, 0.95, 1.0)})
+	var pinned := ST(&"pinned", "Immobilizzato", Color(0.7, 0.4, 1.0), {duration = 1.5, roots = true,
+		stack_visual = StatusEffectData.StackVisual.TENDRILS, stack_visual_color = Color(0.7, 0.4, 1.0)})
+	var entangled := ST(&"entangled", "Avviluppato", Color(0.3, 0.75, 0.6), {duration = 3.0, stack_mode = StatusEffectData.StackMode.STACK,
+		max_stacks = 4, overflow_at_stacks = 4, overflow_status = pinned, consume_on_overflow = true, move_speed_multiplier = 0.7,
+		stack_visual = StatusEffectData.StackVisual.TENDRILS, stack_visual_color = Color(0.3, 0.75, 0.6)})
+	var larva := ST(&"larva", "Larva", Color(0.8, 0.5, 1.0), {duration = 6.0, stack_mode = StatusEffectData.StackMode.STACK,
+		max_stacks = 6, tick_interval = 0.5, tick_damage = 1.0, tick_damage_type = DT.BIO,
+		stack_visual = StatusEffectData.StackVisual.LARVAE, stack_visual_color = Color(0.85, 0.6, 1.0)})
+
+	# --- Nemici di prova --------------------------------------------------------
+	A("res://data/enemies/turret_shot.tres", ranged({id = &"turret_shot", display_name = "Colpo della torretta",
+		form = FORM.PROJECTILE, damage = 10.0, spawns = [S(K.PROJECTILE, {label = "proiettile nemico", offset = Vector3(0, 1.0, -0.6),
+		speed = 7.0, max_range = 22.0, projectile_radius = 0.35, damage = 10.0, knockback = 4.0, color = Color(1.0, 0.25, 0.2, 0.95)})]}))
+	A("res://data/enemies/aggressor_strike.tres", melee({id = &"aggressor_strike", display_name = "Colpo dell'aggressore",
+		damage = 12.0, knockback = 6.0, active_time = 0.12, hitbox_size = Vector3(1.8, 1.2, 1.8), hitbox_offset = Vector3(0, 0.9, -1.1)}))
+
+	# =============================================================================
+	# 1. Coda frusta: portata e precisione
+	var pink := Color(0.95, 0.35, 0.55, 0.9)
+	var whip_look := {arm_form = ARM.WHIP, slash_color = pink, move_speed_multiplier = 0.3}
+	var whip_crack := A("res://data/attacks/whip/whip_crack.tres", melee(whip_look.merged({id = &"whip_crack", display_name = "Schiocco",
+		tags = [&"thrust", &"sweet_spot", &"finisher"], damage = 20.0, knockback = 6.0, startup_time = 0.16, recovery_time = 0.4,
+		combo_open_time = 0.4, combo_window = 0.0, hitbox_size = Vector3(0.8, 1.0, 5.0), hitbox_offset = Vector3(0, 0.9, -2.6),
+		sweet_spot_fraction = 0.4, sweet_spot_multiplier = 2.0, arm_scale = Vector3(1, 1, 5.2), swing_style = SW.THRUST,
+		slash_arc_degrees = 10.0, slash_radius = 5.2, screen_shake = 0.3, hitstop = 0.07}, true)))
+	var whip_return := A("res://data/attacks/whip/whip_return.tres", melee(whip_look.merged({id = &"whip_return",
+		display_name = "Frustata di ritorno", tags = [&"slash", &"sweet_spot"], damage = 12.0, knockback = 3.0,
+		startup_time = 0.12, hitbox_size = Vector3(3.6, 1.0, 1.4), hitbox_offset = Vector3(0, 0.9, -3.2),
+		sweet_spot_fraction = 0.25, sweet_spot_multiplier = 1.75, arm_scale = Vector3(1, 1, 3.8), swing_left_to_right = true,
+		slash_arc_degrees = 120.0, slash_radius = 4.0, next_light = whip_crack}, true)))
+	var whip_lash := A("res://data/attacks/whip/whip_lash.tres", melee(whip_look.merged({id = &"whip_lash",
+		display_name = "Frustata", tags = [&"slash", &"sweet_spot", &"opener"], damage = 11.0, knockback = 3.0,
+		startup_time = 0.12, hitbox_size = Vector3(3.6, 1.0, 1.4), hitbox_offset = Vector3(0, 0.9, -3.2),
+		sweet_spot_fraction = 0.25, sweet_spot_multiplier = 1.75, arm_scale = Vector3(1, 1, 3.8),
+		slash_arc_degrees = 120.0, slash_radius = 4.0, next_light = whip_return}, true)))
+	var whip_spin := A("res://data/attacks/whip/whip_spin.tres", melee(whip_look.merged({id = &"whip_spin",
+		display_name = "Frustata circolare", tags = [&"slash"], damage = 14.0, knockback = 5.0,
+		knockback_mode = AttackData.KnockbackMode.RADIAL, active_time = 0.14, hitbox_shape = AttackData.HitboxShape.SPHERE,
+		hitbox_size = Vector3(3.6, 3.6, 3.6), hitbox_offset = Vector3(0, 0.9, 0), arm_scale = Vector3(1, 1, 3.6),
+		slash_arc_degrees = 360.0, slash_radius = 3.6, lunge_distance = 0.0}, true)))
+	var whip_ground := A("res://data/attacks/whip/whip_ground.tres", melee(whip_look.merged({id = &"whip_ground",
+		display_name = "Sferzata a terra", tags = [&"slam", &"finisher"], damage = 18.0, knockback = 5.0, startup_time = 0.25,
+		recovery_time = 0.45, combo_open_time = 0.45, combo_window = 0.0, hitbox_size = Vector3(1.0, 1.0, 4.0),
+		hitbox_offset = Vector3(0, 0.5, -2.2), arm_scale = Vector3(1, 1, 4.2), swing_style = SW.OVERHEAD,
+		slash_arc_degrees = 30.0, slash_tilt_degrees = 90.0, slash_radius = 4.0, screen_shake = 0.3,
+		spawns = [S(K.EXPLOSION, {label = "onda della frusta", anchor = ANC.WEAPON_TIP, offset = Vector3(0, 0, -0.8),
+			area_shape = SH.BOX, box_size = Vector3(1.6, 0.8, 3.0), duration = 0.2, damage = 8.0, knockback = 4.0,
+			visual_style = VS.LINE, color = pink})]}, true)))
+	var whip_hook := A("res://data/attacks/whip/whip_hook.tres", melee(whip_look.merged({id = &"whip_hook",
+		display_name = "Aggancio", tags = [&"grab", &"pull", &"opener"], damage = 9.0, knockback = 0.0, startup_time = 0.18,
+		active_time = 0.12, recovery_time = 0.35, combo_open_time = 0.15, combo_window = 0.4, hitbox_size = Vector3(1.2, 1.0, 4.4),
+		hitbox_offset = Vector3(0, 0.9, -2.4), displacement = DISP.PULL_TO_SOURCE, displacement_strength = 4.0,
+		displacement_max_targets = 1, arm_scale = Vector3(1, 1, 4.6), swing_style = SW.THRUST, slash_arc_degrees = 15.0,
+		slash_radius = 4.6, next_light = whip_spin, next_heavy = whip_ground}, true)))
+
+	var whip_module := module("Portata", Color(0.95, 0.35, 0.55, 0.7), {
+		melee = R("Punta", "+{hitbox}% portata, zona critica sull'ultimo {sweet_spot}% (x{sweet_mult})", {
+			hitbox_scale = 1.3, sweet_spot_add = 0.25, sweet_spot_multiplier = 1.6}),
+		projectile = R("Gittata", "+{range}% gittata, critico nell'ultimo {sweet_spot}% del volo (x{sweet_mult})", {
+			range_multiplier = 1.3, sweet_spot_add = 0.3, sweet_spot_multiplier = 1.6}),
+		area = R("Risucchio", "Aree +{area}% di raggio che attirano verso il centro ({pull} m)", {
+			area_radius_multiplier = 1.2, displacement = DISP.PULL_TO_POINT, displacement_strength = V(2.5)}),
+		channel = R("Strattoni", "+{range}% di lunghezza, ogni colpo tira verso di te ({pull} m)", {
+			range_multiplier = 1.3, displacement = DISP.PULL_TO_SOURCE, displacement_strength = V(0.6)}),
+		tags = [R("Richiamo", "Attira i nemici entro {radius} m verso l'impatto", {selector = tags_selector([&"finisher"]),
+			extra_spawns = [S(K.EXPLOSION, {label = "richiamo", anchor = ANC.IMPACT, max_triggers = 1, spawn_on_miss = true,
+				radius_value = V(1.5, 1.0, HB, 2.5, 6.0), height = 1.4, damage = 2.0, knockback = 0.0,
+				displacement = DISP.PULL_TO_POINT, displacement_strength = 4.0, duration = 0.15, inherit_attack_effects = false,
+				visual_style = VS.RING, color = pink})]})]})
+	var whip := weapon(&"whip_tail", "Coda frusta", "Media distanza, archi ampi: premia chi colpisce con la punta.",
+		whip_lash, whip_hook, whip_module, {arm_color = Color(0.45, 0.12, 0.2), arm_emission = Color(0.9, 0.2, 0.4),
+		rest_form = ARM.WHIP, rest_scale = Vector3(1, 1, 1.2), growth_shape = GS.CHAIN, growth_color = Color(0.95, 0.35, 0.55)})
+
+	# =============================================================================
+	# 2. Artigli uncinati: velocità
+	var amber := Color(1.0, 0.8, 0.25, 0.9)
+	var claw_look := {arm_form = ARM.CLAWS, slash_color = amber, arm_scale = Vector3(1, 1, 1.1), startup_time = 0.04,
+		active_time = 0.06, recovery_time = 0.14, combo_open_time = 0.05, combo_window = 0.28, hitstop = 0.02, screen_shake = 0.06,
+		hitbox_size = Vector3(1.6, 1.0, 1.1), hitbox_offset = Vector3(0, 0.9, -0.8), slash_radius = 1.5, slash_arc_degrees = 110.0}
+	var claw_x := A("res://data/attacks/claws/claw_x.tres", melee(claw_look.merged({id = &"claw_x", display_name = "Squarcio a X",
+		tags = [&"slash", &"finisher"], damage = 16.0, knockback = 5.0, startup_time = 0.1, active_time = 0.1, recovery_time = 0.35,
+		combo_open_time = 0.35, combo_window = 0.0, hitbox_size = Vector3(2.0, 1.0, 1.4), hitbox_offset = Vector3(0, 0.9, -0.9),
+		slash_arc_degrees = 160.0, slash_radius = 1.8, hitstop = 0.06, screen_shake = 0.25}, true)))
+	var claw_flurry := A("res://data/attacks/claws/claw_flurry.tres", melee(claw_look.merged({id = &"claw_flurry",
+		display_name = "Raffica", tags = [&"slash"], damage = 4.0, knockback = 0.8, startup_time = 0.05, active_time = 0.4,
+		hit_interval = 0.1, recovery_time = 0.18, combo_open_time = 0.1, combo_window = 0.3, next_light = claw_x}, true)))
+	var claw_back := A("res://data/attacks/claws/claw_back.tres", melee(claw_look.merged({id = &"claw_back",
+		display_name = "Graffio inverso", tags = [&"slash"], damage = 6.0, knockback = 1.5, swing_left_to_right = true,
+		next_light = claw_flurry}, true)))
+	var claw_swipe := A("res://data/attacks/claws/claw_swipe.tres", melee(claw_look.merged({id = &"claw_swipe",
+		display_name = "Graffio", tags = [&"slash", &"opener"], damage = 6.0, knockback = 1.5, next_light = claw_back}, true)))
+	var claw_pounce2 := A("res://data/attacks/claws/claw_pounce2.tres", melee(claw_look.merged({id = &"claw_pounce2",
+		display_name = "Secondo balzo", tags = [&"leap", &"finisher"], damage = 20.0, knockback = 7.0,
+		knockback_mode = AttackData.KnockbackMode.RADIAL, movement_mode = AttackData.MovementMode.LEAP_TO_AIM,
+		leap_max_distance = 3.0, leap_height = 1.0, startup_time = 0.22, active_time = 0.1, recovery_time = 0.4,
+		combo_open_time = 0.4, combo_window = 0.0, hitbox_shape = AttackData.HitboxShape.SPHERE, hitbox_size = Vector3(2.4, 2.4, 2.4),
+		hitbox_offset = Vector3(0, 0.6, 0), swing_style = SW.OVERHEAD, slash_arc_degrees = 360.0, slash_radius = 2.4,
+		slash_height = 0.1, hitstop = 0.07, screen_shake = 0.4, lunge_distance = 0.0}, true)))
+	var claw_whirl := A("res://data/attacks/claws/claw_whirl.tres", melee(claw_look.merged({id = &"claw_whirl",
+		display_name = "Raffica rotante", tags = [&"slash"], damage = 4.0, knockback = 1.0, active_time = 0.3, hit_interval = 0.1,
+		recovery_time = 0.25, combo_open_time = 0.25, combo_window = 0.0, hitbox_shape = AttackData.HitboxShape.SPHERE,
+		hitbox_size = Vector3(1.9, 1.9, 1.9), hitbox_offset = Vector3(0, 0.9, 0), slash_arc_degrees = 360.0, slash_radius = 1.9}, true)))
+	var claw_pounce := A("res://data/attacks/claws/claw_pounce.tres", melee(claw_look.merged({id = &"claw_pounce",
+		display_name = "Balzo", tags = [&"leap", &"opener"], damage = 14.0, knockback = 5.0,
+		knockback_mode = AttackData.KnockbackMode.RADIAL, movement_mode = AttackData.MovementMode.LEAP_TO_AIM,
+		leap_max_distance = 6.0, leap_height = 1.4, startup_time = 0.3, active_time = 0.1, recovery_time = 0.25,
+		combo_open_time = 0.1, combo_window = 0.4, hitbox_shape = AttackData.HitboxShape.SPHERE, hitbox_size = Vector3(1.8, 1.8, 1.8),
+		hitbox_offset = Vector3(0, 0.6, 0), swing_style = SW.OVERHEAD, slash_arc_degrees = 360.0, slash_radius = 1.8,
+		slash_height = 0.1, lunge_distance = 0.0, next_light = claw_whirl, next_heavy = claw_pounce2}, true)))
+
+	var claws_module := module("Frenesia", Color(1.0, 0.8, 0.25, 0.75), {
+		melee = R("Furia", "Ogni colpo +{stacks} {status}", {on_hit_effects = [F({status = frenzy, apply_to_source = true})]}),
+		projectile = R("Proiettili rapidi", "+{proj_speed}% velocità dei proiettili, +{stacks} {status} per proiettile a segno", {
+			projectile_speed_multiplier = 1.3, on_hit_effects = [F({status = frenzy, apply_to_source = true})]}),
+		area = R("Colpi fitti", "Le aree colpiscono il {hit_rate}% più spesso", {hit_interval_multiplier = 0.7}),
+		channel = R("Canale fitto", "Colpi il {hit_rate}% più fitti, +{stacks} {status} ogni {effect_n} colpi", {
+			hit_interval_multiplier = 0.7, on_hit_effects = [F({status = frenzy, apply_to_source = true, every_n_hits = 3})]}),
+		tags = [R("Scarica di furia", "Consuma la {status}: {per_stack} danni e un graffio all'impatto per carica", {
+			selector = tags_selector([&"finisher"]), on_hit_effects = [F({consume_status = frenzy, consume_from_source = true,
+				damage_per_consumed_stack = V(2.0, 0.1, DMG, 2.0, 6.0), consume_spawn_per_stack = true,
+				consume_spawn = S(K.EXPLOSION, {label = "graffio di furia", radius = 1.1, height = 1.2, damage = 3.0,
+					knockback = 1.0, duration = 0.1, inherit_attack_effects = false, visual_style = VS.RING, color = amber})})]})]})
+	var claws := weapon(&"hook_claws", "Artigli uncinati", "Corto raggio, rapidissima: tanti colpi piccoli che applicano gli status in fretta.",
+		claw_swipe, claw_pounce, claws_module, {arm_color = Color(0.35, 0.3, 0.25), arm_emission = Color(0.9, 0.7, 0.2),
+		rest_form = ARM.CLAWS, rest_scale = Vector3(1, 1, 0.8), growth_shape = GS.HOOK, growth_color = Color(1.0, 0.8, 0.25)})
+
+	# =============================================================================
+	# 3. Pugno tumorale: impatto
+	var flesh := Color(0.9, 0.55, 0.5, 0.9)
+	var fist_look := {arm_form = ARM.FIST, slash_color = flesh, arm_scale = Vector3(1.3, 1.3, 1.0), startup_time = 0.2,
+		active_time = 0.1, recovery_time = 0.35, combo_open_time = 0.2, combo_window = 0.4, lunge_distance = 0.5,
+		hitbox_size = Vector3(1.6, 1.2, 1.4), hitbox_offset = Vector3(0, 0.9, -1.0), slash_arc_degrees = 90.0,
+		slash_radius = 1.8, hitstop = 0.08, screen_shake = 0.3, move_speed_multiplier = 0.15}
+	var shockwave := func(label: String, radius: float, damage: float, wall: float) -> AttackSpawn:
+		return S(K.EXPLOSION, {label = label, anchor = ANC.WEAPON_TIP, radius = radius, height = 1.2, damage = damage,
+			knockback = 7.0, knockback_mode = AttackData.KnockbackMode.RADIAL, wall_slam_damage = wall, duration = 0.15,
+			visual_style = VS.RING, color = flesh})
+	var fist_double := A("res://data/attacks/fist/fist_double.tres", melee(fist_look.merged({id = &"fist_double",
+		display_name = "Doppio pugno a terra", tags = [&"slam", &"finisher"], damage = 22.0, knockback = 8.0, wall_slam_damage = 10.0,
+		startup_time = 0.28, recovery_time = 0.5, combo_open_time = 0.5, combo_window = 0.0, swing_style = SW.OVERHEAD,
+		spawns = [shockwave.call("onda d'urto", 1.8, 10.0, 6.0)]}, true)))
+	var fist_upper := A("res://data/attacks/fist/fist_upper.tres", melee(fist_look.merged({id = &"fist_upper",
+		display_name = "Montante", tags = [&"rising"], damage = 20.0, knockback = 8.0, wall_slam_damage = 8.0,
+		swing_style = SW.RISING, next_light = fist_double}, true)))
+	var fist_slam := A("res://data/attacks/fist/fist_slam.tres", ranged({id = &"fist_slam", display_name = "Schianto a terra",
+		form = FORM.AREA, tags = [&"slam"], damage = 22.0, startup_time = 0.3, active_time = 0.1, recovery_time = 0.55,
+		combo_open_time = 0.55, combo_window = 0.0, arm_form = ARM.FIST, arm_scale = Vector3(1.6, 1.6, 1.1),
+		swing_style = SW.OVERHEAD, slash_color = flesh, move_speed_multiplier = 0.0, spawns = [S(K.EXPLOSION, {label = "schianto",
+			anchor = ANC.PLAYER, radius = 3.0, height = 1.4, damage = 22.0, knockback = 9.0, knockback_mode = AttackData.KnockbackMode.RADIAL,
+			wall_slam_damage = 8.0, duration = 0.18, hitstop = 0.08, screen_shake = 0.45, visual_style = VS.RING, color = flesh})]}))
+	var fist_hook := A("res://data/attacks/fist/fist_hook.tres", melee(fist_look.merged({id = &"fist_hook", display_name = "Gancio",
+		tags = [&"opener"], damage = 18.0, knockback = 7.0, wall_slam_damage = 8.0, next_light = fist_upper, next_heavy = fist_slam}, true)))
+	var fist_charge2 := A("res://data/attacks/fist/fist_charge2.tres", melee(fist_look.merged({id = &"fist_charge2",
+		display_name = "Pugno caricato", tags = [&"charge", &"thrust", &"finisher"], damage = 34.0, knockback = 12.0,
+		wall_slam_damage = 14.0, hold_mode = AttackData.HoldMode.CHARGE, charge_min_time = 0.1, charge_max_time = 0.7,
+		charge_weak_multiplier = 0.5, lunge_distance = 3.0, startup_time = 0.12, active_time = 0.12, recovery_time = 0.5,
+		combo_open_time = 0.5, combo_window = 0.0, swing_style = SW.THRUST, arm_scale = Vector3(1.6, 1.6, 1.4)}, true)))
+	var fist_charge := A("res://data/attacks/fist/fist_charge.tres", ranged({id = &"fist_charge", display_name = "Carica d'urto",
+		form = FORM.AREA, tags = [&"charge"], damage = 40.0, hold_mode = AttackData.HoldMode.CHARGE, charge_min_time = 0.2,
+		charge_max_time = 1.2, charge_weak_multiplier = 0.35, startup_time = 0.08, active_time = 0.1, recovery_time = 0.45,
+		combo_open_time = 0.2, combo_window = 0.4, arm_form = ARM.FIST, arm_scale = Vector3(1.6, 1.6, 1.2), swing_style = SW.THRUST,
+		slash_color = flesh, spawns = [S(K.EXPLOSION, {label = "onda d'urto frontale", anchor = ANC.PLAYER, offset = Vector3(0, 0, -0.6),
+			area_shape = SH.BOX, box_size = Vector3(2.6, 1.2, 4.0), damage = 40.0, knockback = 14.0, wall_slam_damage = 15.0,
+			duration = 0.15, hitstop = 0.1, screen_shake = 0.6, visual_style = VS.LINE, color = flesh})], next_heavy = fist_charge2}))
+
+	var fist_module := module("Impatto", Color(0.9, 0.55, 0.5, 0.7), {
+		melee = R("Colpo pesante", "Knockback +{knockback}%, {wall_slam} danni contro i muri", {
+			knockback_multiplier = 1.5, wall_slam_damage = V(4.0, 0.5, DMG, 4.0, 25.0)}),
+		projectile = R("Proiettili pesanti", "Proiettili pesanti: knockback +{knockback}% e {wall_slam} danni contro i muri", {
+			knockback_multiplier = 2.0, wall_slam_damage = V(3.0, 0.6, DMG, 3.0, 20.0)}),
+		area = R("Onda d'urto", "Knockback radiale +{knockback}%, onda d'urto a fine area ({radius} m)", {
+			knockback_multiplier = 1.5, extra_spawns = [S(K.EXPLOSION, {label = "onda di ritorno", anchor = ANC.AREA_END,
+				radius_value = V(1.0, 0.5, HB, 1.2, 3.0), height = 1.2, damage_value = V(4.0, 0.3, DMG, 4.0, 15.0),
+				knockback = 8.0, knockback_mode = AttackData.KnockbackMode.RADIAL, duration = 0.15,
+				inherit_attack_effects = false, visual_style = VS.RING, color = flesh})]}),
+		channel = R("Spinta", "Ogni {n} colpi una spinta forte ({spawn_damage} danni)", {
+			extra_spawns = [S(K.EXPLOSION, {label = "spinta", anchor = ANC.WEAPON_TIP, every_n_hits = 4, radius = 1.5, height = 1.2,
+				damage_value = V(4.0, 0.5, DMG, 4.0, 12.0), knockback = 10.0, knockback_mode = AttackData.KnockbackMode.RADIAL,
+				wall_slam_damage = 6.0, duration = 0.12, inherit_attack_effects = false, visual_style = VS.BURST, color = flesh})]}),
+		tags = [R("Onda d'impatto", "Onda d'urto all'impatto ({radius} m) che sbatte contro i muri", {selector = tags_selector([&"finisher"]),
+			extra_spawns = [S(K.EXPLOSION, {label = "onda d'impatto", anchor = ANC.IMPACT, max_triggers = 1, spawn_on_miss = true,
+				radius_value = V(1.2, 0.6, HB, 1.5, 3.5), height = 1.2, damage_value = V(6.0, 0.4, DMG, 6.0, 20.0), knockback = 10.0,
+				knockback_mode = AttackData.KnockbackMode.RADIAL, wall_slam_damage = 12.0, duration = 0.15, hitstop = 0.05,
+				screen_shake = 0.3, inherit_attack_effects = false, visual_style = VS.RING, color = flesh})]})]})
+	var fist := weapon(&"tumor_fist", "Pugno tumorale", "Lenta e pesantissima, grande knockback: si usano i muri.",
+		fist_hook, fist_charge, fist_module, {arm_color = Color(0.55, 0.35, 0.35), arm_emission = Color(0.6, 0.25, 0.2),
+		rest_form = ARM.FIST, rest_scale = Vector3(1, 1, 0.9), growth_shape = GS.KNOB, growth_color = Color(0.9, 0.55, 0.5)})
+
+	# =============================================================================
+	# 4. Organo bioelettrico: rimbalzo e stordimento
+	var electric := Color(0.55, 0.85, 1.0, 0.95)
+	var shock1 := F({status = shock})
+	var chain_end := func(jumps: int) -> AttackSpawn:
+		return S(K.CHAIN, {label = "arco elettrico", chain_jumps = jumps, chain_radius = 5.0, chain_damage_factor = 0.8,
+			damage = 6.0, damage_type = DT.ELECTRIC, on_hit_effects = [shock1], inherit_attack_effects = false, color = electric})
+	var bolt := func(count: int, spread: float, jumps: int) -> AttackSpawn:
+		return S(K.PROJECTILE, {label = "dardo elettrico", offset = Vector3(0.25, 1.0, -0.9), count = count, spread_degrees = spread,
+			speed = 34.0, max_range = 10.0, projectile_radius = 0.2, damage = 7.0, damage_type = DT.ELECTRIC,
+			color = electric, end_spawns = [chain_end.call(jumps)]})
+	var organ_look := {form = FORM.PROJECTILE, damage = 7.0, damage_type = DT.ELECTRIC, on_hit_effects = [shock1],
+		arm_form = ARM.ORB, arm_scale = Vector3(1.1, 1.1, 1.0), swing_style = SW.THRUST, slash_color = electric,
+		startup_time = 0.08, active_time = 0.04, recovery_time = 0.2, combo_open_time = 0.08}
+	var volt_fan := A("res://data/attacks/organ/volt_fan.tres", ranged(organ_look.merged({id = &"volt_fan",
+		display_name = "Tre archi", tags = [&"chain", &"finisher"], recovery_time = 0.38, combo_open_time = 0.38, combo_window = 0.0,
+		spawns = [bolt.call(3, 30.0, 2)]}, true)))
+	var volt_arc3 := A("res://data/attacks/organ/volt_arc3.tres", ranged(organ_look.merged({id = &"volt_arc3",
+		display_name = "Arco a tre rimbalzi", tags = [&"chain"], spawns = [bolt.call(1, 0.0, 3)], next_light = volt_fan}, true)))
+	var volt_ball := A("res://data/attacks/organ/volt_ball.tres", ranged(organ_look.merged({id = &"volt_ball",
+		display_name = "Fulmine globulare", tags = [&"chain"], damage = 10.0, startup_time = 0.18, recovery_time = 0.35,
+		combo_open_time = 0.35, combo_window = 0.0, spawns = [S(K.PROJECTILE, {label = "fulmine globulare",
+			offset = Vector3(0.25, 1.0, -0.9), speed = 4.0, max_range = 8.0, projectile_radius = 0.45, damage = 10.0,
+			damage_type = DT.ELECTRIC, color = electric, path_spawns = [S(K.CHAIN, {label = "scarica del globo",
+				repeat_interval = 0.35, chain_jumps = 1, chain_radius = 3.0, damage = 4.0, damage_type = DT.ELECTRIC,
+				on_hit_effects = [shock1], inherit_attack_effects = false, color = electric})]})]}, true)))
+	var volt_arc := A("res://data/attacks/organ/volt_arc.tres", ranged(organ_look.merged({id = &"volt_arc",
+		display_name = "Arco elettrico", tags = [&"chain", &"opener"], spawns = [bolt.call(1, 0.0, 2)],
+		next_light = volt_arc3, next_heavy = volt_ball}, true)))
+	var volt_field := A("res://data/attacks/organ/volt_field.tres", ranged({id = &"volt_field", display_name = "Campo elettrico",
+		form = FORM.AREA, tags = [&"area", &"finisher"], damage = 4.0, damage_type = DT.ELECTRIC, startup_time = 0.25,
+		active_time = 0.1, recovery_time = 0.4, combo_open_time = 0.4, combo_window = 0.0, arm_form = ARM.ORB,
+		swing_style = SW.OVERHEAD, slash_color = electric, spawns = [S(K.HIT_AREA, {label = "campo elettrico", anchor = ANC.PLAYER,
+			follow_source = true, radius = 2.6, height = 1.4, duration = 4.0, hit_interval = 0.4, damage = 4.0, knockback = 0.0,
+			damage_type = DT.ELECTRIC, on_hit_effects = [shock1], visual_style = VS.POOL, color = Color(0.55, 0.85, 1.0, 0.4)})]}))
+	var volt_discharge := A("res://data/attacks/organ/volt_discharge.tres", ranged({id = &"volt_discharge",
+		display_name = "Scarica", form = FORM.AREA, tags = [&"area"], damage = 10.0, damage_type = DT.ELECTRIC,
+		startup_time = 0.2, active_time = 0.1, recovery_time = 0.35, combo_open_time = 0.2, combo_window = 0.4,
+		arm_form = ARM.ORB, swing_style = SW.OVERHEAD, slash_color = electric, next_heavy = volt_field,
+		spawns = [S(K.EXPLOSION, {label = "scarica", anchor = ANC.PLAYER, radius = 3.0, height = 1.4, damage = 10.0,
+			damage_type = DT.ELECTRIC, knockback = 3.0, knockback_mode = AttackData.KnockbackMode.RADIAL, duration = 0.15,
+			on_hit_effects = [F({status = shock, stacks = 2})], hitstop = 0.04, screen_shake = 0.2, visual_style = VS.BURST,
+			color = electric})]}))
+
+	var organ_module := module("Conduzione", Color(0.55, 0.85, 1.0, 0.75), {
+		melee = R("Arco", "Ogni colpo rimbalza su {jumps} nemico vicino ({spawn_damage} danni), +{stacks} {status}", {
+			on_hit_effects = [F({status = shock})], extra_spawns = [S(K.CHAIN, {label = "arco di conduzione",
+				anchor = ANC.IMPACT, chain_jumps = 1, chain_radius = 4.0, damage_value = V(0.0, 0.3, DMG), damage_type = DT.ELECTRIC,
+				inherit_attack_effects = false, color = electric})]}),
+		projectile = R("Conduttore", "All'impatto rimbalzo su {jumps} nemici ({spawn_damage} danni), +{stacks} {status}", {
+			on_hit_effects = [F({status = shock})], extra_spawns = [S(K.CHAIN, {label = "rimbalzo conduttore",
+				anchor = ANC.PROJECTILE_END, chain_jumps = 2, chain_radius = 5.0, damage_value = V(0.0, 0.25, DMG),
+				damage_type = DT.ELECTRIC, inherit_attack_effects = false, color = electric})]}),
+		area = R("Archi esterni", "Ogni colpo lancia un arco verso un nemico fuori dall'area ({spawn_damage} danni)", {
+			extra_spawns = [S(K.CHAIN, {label = "arco esterno", anchor = ANC.IMPACT, chain_jumps = 1, chain_radius = 7.0,
+				chain_min_distance_value = V(0.0, 1.0, HB), damage_value = V(2.0, 0.3, DMG), damage_type = DT.ELECTRIC,
+				on_hit_effects = [shock1], inherit_attack_effects = false, color = electric})]}),
+		channel = R("Sovraccarico", "+{stacks} {status} per colpo: stordimento rapido", {on_hit_effects = [F({status = shock, stacks = 2})]}),
+		tags = [R("Fulmine a catena", "Fulmine a catena tra i bersagli con Shock entro {chain_radius} m ({spawn_damage} danni)", {
+			selector = tags_selector([&"finisher"]), extra_spawns = [S(K.CHAIN, {label = "fulmine a catena", anchor = ANC.IMPACT,
+				max_triggers = 1, spawn_on_miss = true, chain_jumps = 10, chain_radius = 8.0, chain_damage_factor = 1.0,
+				chain_requires_status = shock, damage_value = V(4.0, 0.4, DMG), damage_type = DT.ELECTRIC,
+				inherit_attack_effects = false, color = electric})]})]})
+	var organ := weapon(&"bio_organ", "Organo bioelettrico", "Distanza media: archi che rimbalzano e Shock che stordisce.",
+		volt_arc, volt_discharge, organ_module, {arm_color = Color(0.2, 0.3, 0.45), arm_emission = Color(0.4, 0.8, 1.0),
+		arm_emission_energy = 1.2, rest_form = ARM.ORB, rest_scale = Vector3(1, 1, 0.8), growth_shape = GS.ORB,
+		growth_color = Color(0.5, 0.85, 1.0)})
+
+	# =============================================================================
+	# 5. Lanciaspine dorsale: marchio e detonazione
+	var ivory := Color(0.8, 0.92, 0.95, 0.95)
+	var thorn1 := F({status = thorn})
+	var detonate := func(per_stack: ScaledValue) -> HitEffect:
+		return F({consume_status = thorn, damage_per_consumed_stack = per_stack, consumed_damage_type = DT.PHYSICAL})
+	var needles := func(count: int, spread: float, dmg: float, effects: Array) -> AttackSpawn:
+		return S(K.PROJECTILE, {label = "ago", offset = Vector3(0.25, 1.0, -0.9), count = count, spread_degrees = spread,
+			speed = 26.0, max_range = 11.0, projectile_radius = 0.12, damage = dmg, knockback = 1.0,
+			on_hit_effects = effects, visual_style = VS.LINE, color = ivory})
+	var spine_look := {form = FORM.PROJECTILE, damage = 4.0, arm_form = ARM.QUILLS, arm_scale = Vector3(1, 1, 1.0),
+		swing_style = SW.THRUST, slash_color = ivory, startup_time = 0.08, active_time = 0.06, recovery_time = 0.22}
+	var needle_big := A("res://data/attacks/spine/needle_big.tres", ranged(spine_look.merged({id = &"needle_big",
+		display_name = "Ago detonatore", tags = [&"detonate", &"finisher"], damage = 12.0, startup_time = 0.16,
+		recovery_time = 0.38, combo_open_time = 0.38, combo_window = 0.0, spawns = [S(K.PROJECTILE, {label = "ago grande",
+			offset = Vector3(0.25, 1.0, -0.9), speed = 20.0, max_range = 12.0, projectile_radius = 0.3, damage = 12.0,
+			knockback = 3.0, on_hit_effects = [detonate.call(V(4.0, 0.2, DMG, 4.0, 10.0))], hitstop = 0.04,
+			visual_style = VS.LINE, color = ivory})]}, true)))
+	var needle_burst5 := A("res://data/attacks/spine/needle_burst5.tres", ranged(spine_look.merged({id = &"needle_burst5",
+		display_name = "Raffica di cinque aghi", tags = [&"projectile"], spawns = [needles.call(5, 18.0, 4.0, [thorn1])],
+		next_light = needle_big}, true)))
+	var needle_burst := A("res://data/attacks/spine/needle_burst.tres", ranged(spine_look.merged({id = &"needle_burst",
+		display_name = "Raffica di aghi", tags = [&"projectile", &"opener"], spawns = [needles.call(3, 10.0, 4.0, [thorn1])],
+		next_light = needle_burst5}, true)))
+	var spine_crown := A("res://data/attacks/spine/spine_crown.tres", ranged(spine_look.merged({id = &"spine_crown",
+		display_name = "Corona di spine", tags = [&"detonate", &"finisher"], startup_time = 0.2, active_time = 0.1,
+		recovery_time = 0.5, combo_open_time = 0.5, combo_window = 0.0, swing_style = SW.OVERHEAD, spawns = [
+			needles.call(8, 360.0, 4.0, [thorn1]),
+			S(K.EXPLOSION, {label = "detonazione della corona", anchor = ANC.PLAYER, delay = 0.35, radius = 6.0, height = 1.6,
+				damage = 0.0, knockback = 0.0, duration = 0.12, on_hit_effects = [detonate.call(V(4.0, 0.2, DMG, 4.0, 10.0))],
+				inherit_attack_effects = false, hitstop = 0.05, screen_shake = 0.3, visual_style = VS.RING, color = ivory})]}, true)))
+	var spine_pin := A("res://data/attacks/spine/spine_pin.tres", ranged(spine_look.merged({id = &"spine_pin",
+		display_name = "Spina inchiodante", tags = [&"pin", &"opener"], damage = 14.0, startup_time = 0.22, recovery_time = 0.35,
+		combo_open_time = 0.2, combo_window = 0.4, spawns = [S(K.PROJECTILE, {label = "spina grande",
+			offset = Vector3(0.25, 1.0, -0.9), speed = 9.0, max_range = 10.0, projectile_radius = 0.35, damage = 14.0,
+			knockback = 0.0, on_hit_effects = [F({status = pinned, duration = V(1.5)})], visual_style = VS.LINE, color = ivory})],
+		next_heavy = spine_crown}, true)))
+
+	var spine_module := module("Spine", Color(0.8, 0.92, 0.95, 0.7), {
+		melee = R("Spine", "Ogni colpo lascia {stacks} {status}", {on_hit_effects = [F({status = thorn})]}),
+		projectile = R("Aghi laterali", "Ogni proiettile lascia {stacks} {status} e all'impatto rilascia {count} aghi laterali", {
+			on_hit_effects = [F({status = thorn})], extra_spawns = [S(K.PROJECTILE, {label = "ago laterale",
+				anchor = ANC.PROJECTILE_END, offset = Vector3(0, 1.0, 0), count = 2, spread_degrees = 120.0, speed = 20.0,
+				max_range = 4.0, projectile_radius = 0.1, damage_value = V(2.0, 0.2, DMG, 2.0, 6.0), knockback = 0.5,
+				on_hit_effects = [thorn1], inherit_attack_effects = false, visual_style = VS.LINE, color = ivory})]}),
+		area = R("Spine e detonazione", "Ogni colpo lascia {stacks} {status}; a fine area detona le Spine ({radius} m)", {
+			on_hit_effects = [F({status = thorn})], extra_spawns = [S(K.EXPLOSION, {label = "detonazione dell'area",
+				anchor = ANC.AREA_END, radius_value = V(1.0, 1.0, HB, 1.5, 4.0), height = 1.4, damage = 0.0, knockback = 0.0,
+				duration = 0.1, on_hit_effects = [detonate.call(V(3.0, 0.15, DMG, 3.0, 8.0))], inherit_attack_effects = false,
+				visual_style = VS.SPIKES, color = ivory})]}),
+		channel = R("Spine lente", "+{stacks} {status} ogni {effect_n} colpi", {on_hit_effects = [F({status = thorn, every_n_hits = 3})]}),
+		tags = [R("Detonazione", "Detona le Spine dei bersagli colpiti ({per_stack} danni per carica)", {
+			selector = tags_selector([&"finisher"]), on_hit_effects = [detonate.call(V(3.0, 0.25, DMG, 3.0, 12.0))]})]})
+	var spine := weapon(&"spine_launcher", "Lanciaspine dorsale", "Distanza: marchia con le Spine, poi le fa detonare.",
+		needle_burst, spine_pin, spine_module, {arm_color = Color(0.5, 0.48, 0.42), arm_emission = Color(0.7, 0.8, 0.85),
+		rest_form = ARM.QUILLS, rest_scale = Vector3(1, 1, 0.7), growth_shape = GS.QUILL, growth_color = Color(0.8, 0.92, 0.95)})
+
+	# =============================================================================
+	# 6. Massa tentacolare: controllo
+	var teal := Color(0.3, 0.75, 0.6, 0.9)
+	var tentacle_look := {arm_form = ARM.TENTACLES, slash_color = teal, startup_time = 0.16, active_time = 0.1,
+		recovery_time = 0.3, combo_open_time = 0.12, combo_window = 0.4, move_speed_multiplier = 0.2, lunge_distance = 0.2}
+	var grab := func(id: StringName, name: String, targets: int, extra: Dictionary) -> Dictionary:
+		var base := {id = id, display_name = name, tags = [&"grab", &"thrust"], damage = 10.0, knockback = 1.0,
+			hitbox_size = Vector3(0.9, 1.0, 3.6), hitbox_offset = Vector3(0, 0.9, -2.0), displacement = DISP.LAUNCH,
+			displacement_strength = 14.0, displacement_max_targets = targets, launch_hit_damage = 10.0, wall_slam_damage = 10.0,
+			arm_scale = Vector3(1, 1, 3.6), swing_style = SW.THRUST, slash_arc_degrees = 12.0, slash_radius = 3.7}
+		base.merge(extra, true)
+		return melee(tentacle_look.merged(base, true))
+	var tentacle_double := A("res://data/attacks/tentacle/tentacle_double.tres", grab.call(&"tentacle_double", "Doppia presa", 2,
+		{tags = [&"grab", &"finisher"], damage = 14.0, displacement_strength = 16.0, launch_hit_damage = 14.0,
+		wall_slam_damage = 12.0, startup_time = 0.2, recovery_time = 0.45, combo_open_time = 0.45, combo_window = 0.0}))
+	var tentacle_sweep := A("res://data/attacks/tentacle/tentacle_sweep.tres", melee(tentacle_look.merged({id = &"tentacle_sweep",
+		display_name = "Sferzata tentacolare", tags = [&"slash"], damage = 12.0, knockback = 8.0, hitbox_size = Vector3(3.4, 1.0, 2.0),
+		hitbox_offset = Vector3(0, 0.9, -1.4), slash_arc_degrees = 150.0, slash_radius = 2.6, arm_scale = Vector3(1, 1, 2.6),
+		next_light = tentacle_double}, true)))
+	var tentacle_grab := A("res://data/attacks/tentacle/tentacle_grab.tres", grab.call(&"tentacle_grab", "Presa e lancio", 1,
+		{tags = [&"grab", &"thrust", &"opener"], next_light = tentacle_sweep}))
+	var tentacle_crush := A("res://data/attacks/tentacle/tentacle_crush.tres", ranged({id = &"tentacle_crush",
+		display_name = "Stritolamento", form = FORM.AREA, tags = [&"area", &"finisher"], damage = 16.0, startup_time = 0.3,
+		active_time = 0.1, recovery_time = 0.5, combo_open_time = 0.5, combo_window = 0.0, arm_form = ARM.TENTACLES,
+		swing_style = SW.OVERHEAD, slash_color = teal, spawns = [S(K.EXPLOSION, {label = "stritolamento", anchor = ANC.PLAYER,
+			offset = Vector3(0, 0, -3.0), radius = 2.4, height = 1.4, damage = 16.0, knockback = 2.0, duration = 0.15,
+			on_hit_effects = [F({bonus_vs_status = pinned, bonus_vs_status_multiplier = 2.5})], hitstop = 0.06,
+			screen_shake = 0.3, visual_style = VS.SPIKES, color = teal})]}))
+	var tentacle_field := A("res://data/attacks/tentacle/tentacle_field.tres", ranged({id = &"tentacle_field",
+		display_name = "Campo di tentacoli", form = FORM.AREA, tags = [&"area", &"pool", &"opener"], damage = 4.0,
+		startup_time = 0.25, active_time = 0.05, recovery_time = 0.35, combo_open_time = 0.2, combo_window = 0.5,
+		arm_form = ARM.TENTACLES, swing_style = SW.OVERHEAD, slash_color = teal, next_heavy = tentacle_crush,
+		spawns = [S(K.HIT_AREA, {label = "campo di tentacoli", anchor = ANC.PLAYER, offset = Vector3(0, 0, -3.0), radius = 2.0,
+			height = 1.0, duration = 3.0, hit_interval = 0.5, damage = 4.0, knockback = 0.0, on_hit_effects = [F({status = entangled})],
+			visual_style = VS.POOL, color = Color(0.3, 0.75, 0.6, 0.45)})]}))
+
+	var tentacle_module := module("Presa", Color(0.3, 0.75, 0.6, 0.75), {
+		melee = R("Morsa", "{chance}% di possibilità di {status} ({effect_duration} s)", {
+			on_hit_effects = [F({status = pinned, chance = 0.15, duration = V(0.6)})]}),
+		projectile = R("Tentacolo a fine corsa", "A fine corsa un tentacolo immobilizza chi è vicino ({radius} m)", {
+			extra_spawns = [S(K.EXPLOSION, {label = "tentacolo", anchor = ANC.PROJECTILE_END, radius = 1.2, height = 1.2,
+				damage = 2.0, knockback = 0.0, duration = 0.15, on_hit_effects = [F({status = pinned, duration = V(1.0)})],
+				inherit_attack_effects = false, visual_style = VS.SPIKES, color = teal})]}),
+		area = R("Avvolgere", "Ogni colpo dell'area applica {stacks} {status}", {on_hit_effects = [F({status = entangled})]}),
+		channel = R("Avvinghiare", "Ogni colpo +{stacks} {status}: al massimo trabocca in Immobilizzato", {
+			on_hit_effects = [F({status = entangled})], hit_interval_multiplier = 1.0}),
+		tags = [R("Trattenere", "Un tentacolo all'impatto trattiene i nemici ({radius} m, {duration} s)", {
+			selector = tags_selector([&"finisher"]), extra_spawns = [S(K.HIT_AREA, {label = "tentacolo che trattiene",
+				anchor = ANC.IMPACT, max_triggers = 1, spawn_on_miss = true, radius_value = V(1.5, 0.3, HB, 1.5, 3.0), height = 1.0,
+				duration = 2.0, hit_interval = 0.5, damage = 1.0, knockback = 0.0, on_hit_effects = [F({status = pinned, duration = V(0.6)})],
+				inherit_attack_effects = false, visual_style = VS.POOL, color = Color(0.3, 0.75, 0.6, 0.45)})]})]})
+	var tentacle := weapon(&"tentacle_mass", "Massa tentacolare", "Media distanza: afferra, lancia, immobilizza.",
+		tentacle_grab, tentacle_field, tentacle_module, {arm_color = Color(0.2, 0.32, 0.28), arm_emission = Color(0.3, 0.65, 0.55),
+		rest_form = ARM.TENTACLES, rest_scale = Vector3(1, 1, 1.0), growth_shape = GS.TENDRIL, growth_color = Color(0.3, 0.75, 0.6)})
+
+	# =============================================================================
+	# 7. Carapace: difesa
+	var steel := Color(0.65, 0.75, 0.9, 0.9)
+	var carapace_look := {arm_form = ARM.PLATE, slash_color = steel, arm_scale = Vector3(1.2, 1.2, 1.0), swing_style = SW.THRUST,
+		hitbox_size = Vector3(1.6, 1.2, 1.2), hitbox_offset = Vector3(0, 0.9, -0.9), slash_arc_degrees = 60.0, slash_radius = 1.6}
+	var stun_for := func(seconds: float) -> HitEffect:
+		return F({status = stun, duration = V(seconds)})
+	var shield_counter_h := A("res://data/attacks/carapace/shield_counter_h.tres", ranged({id = &"shield_counter_h",
+		display_name = "Contraccolpo", form = FORM.AREA, tags = [&"area", &"finisher"], damage = 22.0, startup_time = 0.1,
+		active_time = 0.1, recovery_time = 0.4, combo_open_time = 0.4, combo_window = 0.0, arm_form = ARM.PLATE,
+		swing_style = SW.OVERHEAD, slash_color = steel, spawns = [S(K.EXPLOSION, {label = "contraccolpo", anchor = ANC.PLAYER,
+			radius = 3.0, height = 1.4, damage = 22.0, knockback = 10.0, knockback_mode = AttackData.KnockbackMode.RADIAL,
+			duration = 0.15, hitstop = 0.08, screen_shake = 0.45, visual_style = VS.RING, color = steel})]}))
+	var shield_counter_l := A("res://data/attacks/carapace/shield_counter_l.tres", melee(carapace_look.merged({id = &"shield_counter_l",
+		display_name = "Contrattacco", tags = [&"counter"], damage = 16.0, knockback = 6.0, startup_time = 0.04, active_time = 0.08,
+		recovery_time = 0.2, combo_open_time = 0.2, combo_window = 0.0, hitbox_size = Vector3(1.8, 1.2, 1.4),
+		hitbox_offset = Vector3(0, 0.9, -1.0), swing_style = SW.HORIZONTAL, slash_arc_degrees = 130.0, slash_radius = 1.8}, true)))
+	var shield_guard := A("res://data/attacks/carapace/shield_guard.tres", melee(carapace_look.merged({id = &"shield_guard",
+		display_name = "Parata", tags = [&"guard"], damage = 0.0, knockback = 0.0, hold_mode = AttackData.HoldMode.GUARD,
+		guard_arc_degrees = 140.0, guard_damage_reduction = 0.8, perfect_window = 0.15, parry_stun_status = stun, counter_window = 0.9,
+		hold_move_multiplier = 0.3, startup_time = 0.05, active_time = 0.05, recovery_time = 0.2, combo_open_time = 0.2,
+		combo_window = 0.0, lunge_distance = 0.0, arm_scale = Vector3(1.6, 1.6, 0.8), counter_light = shield_counter_l,
+		counter_heavy = shield_counter_h}, true)))
+	var shield_charge := A("res://data/attacks/carapace/shield_charge.tres", melee(carapace_look.merged({id = &"shield_charge",
+		display_name = "Carica dello scudo", tags = [&"thrust", &"finisher"], damage = 18.0, knockback = 14.0,
+		on_hit_effects = [stun_for.call(0.8)], super_armor = true, lunge_distance = 3.5, startup_time = 0.15, active_time = 0.2,
+		recovery_time = 0.45, combo_open_time = 0.45, combo_window = 0.0, hitstop = 0.07, screen_shake = 0.35}, true)))
+	var shield_push := A("res://data/attacks/carapace/shield_push.tres", melee(carapace_look.merged({id = &"shield_push",
+		display_name = "Spinta dello scudo", damage = 10.0, knockback = 11.0, lunge_distance = 0.8, next_light = shield_charge}, true)))
+	var shield_bash := A("res://data/attacks/carapace/shield_bash.tres", melee(carapace_look.merged({id = &"shield_bash",
+		display_name = "Colpo di scudo", tags = [&"opener"], damage = 8.0, knockback = 6.0, on_hit_effects = [stun_for.call(0.4)],
+		next_light = shield_push}, true)))
+	var heavy_selector := AttackSelector.new()
+	heavy_selector.kind = AttackSelector.KindFilter.HEAVY
+	var carapace_module := module("Carapace", Color(0.65, 0.75, 0.9, 0.7), {
+		global = R("Bastione", "Sui pesanti: super armor e -{damage_reduction}% di danni subiti", {selector = heavy_selector,
+			grants_super_armor = true, damage_taken_multiplier_during_attack = 0.7}),
+		melee = R("Corazza", "Ogni colpo +{stacks} {status} a te ({status_bonus}% danni subiti per carica)", {
+			on_hit_effects = [F({status = armor, apply_to_source = true})]}),
+		projectile = R("Scudo volante", "Proiettili +{proj_radius}% di raggio che distruggono i proiettili nemici", {
+			projectile_radius_multiplier = 1.4, destroys_enemy_projectiles = true}),
+		area = R("Riparo", "-{area_protection}% di danni subiti finché sei dentro le tue aree", {
+			source_damage_taken_multiplier_in_areas = 0.75}),
+		channel = R("Canale corazzato", "Super armor per tutto il canale", {grants_super_armor = true}),
+		tags = [R("Stordire", "{status} di {effect_duration} s sui bersagli colpiti", {selector = tags_selector([&"finisher"]),
+			on_hit_effects = [stun_for.call(0.5)]})]})
+	var carapace := weapon(&"carapace", "Carapace", "Corto raggio, difensiva: colpi di scudo, parata perfetta e contrattacchi.",
+		shield_bash, shield_guard, carapace_module, {arm_color = Color(0.3, 0.32, 0.38), arm_emission = Color(0.5, 0.6, 0.75),
+		rest_form = ARM.PLATE, rest_scale = Vector3(1, 1, 0.8), growth_shape = GS.PLATE, growth_color = Color(0.65, 0.75, 0.9)})
+
+	# =============================================================================
+	# 8. Nido parassita: evocazioni
+	var violet := Color(0.8, 0.5, 1.0, 0.95)
+	var larva1 := F({status = larva})
+	var larva_minion := func(anchor: AttackSpawn.Anchor, count: int, every: int) -> AttackSpawn:
+		return S(K.MINION, {label = "larva alleata", minion_type = &"larva", anchor = anchor, count = count, every_n_hits = every,
+			spread_degrees = 60.0, offset = Vector3(0, 0, -0.6), damage = 3.0, damage_type = DT.BIO, knockback = 0.0,
+			hit_interval = 0.5, minion_max_alive = 6, minion_speed = 6.0, minion_lifetime = 10.0, minion_attach_duration = 3.0,
+			on_hit_effects = [larva1], inherit_attack_effects = false, color = violet})
+	var larva_spawn := func(count: int, spread: float) -> AttackSpawn:
+		return S(K.PROJECTILE, {label = "larva", offset = Vector3(0.25, 1.0, -0.9), count = count, spread_degrees = spread,
+			speed = 8.0, max_range = 10.0, projectile_radius = 0.25, damage = 4.0, damage_type = DT.BIO, knockback = 0.5,
+			on_hit_effects = [larva1], visual_style = VS.ORB, color = violet})
+	var nest_look := {form = FORM.PROJECTILE, damage = 4.0, damage_type = DT.BIO, arm_form = ARM.POD, swing_style = SW.THRUST,
+		slash_color = violet, startup_time = 0.12, active_time = 0.05, recovery_time = 0.26, combo_open_time = 0.12, combo_window = 0.4}
+	var larva_swarm := A("res://data/attacks/nest/larva_swarm.tres", ranged(nest_look.merged({id = &"larva_swarm",
+		display_name = "Sciame", tags = [&"projectile", &"finisher"], startup_time = 0.16, recovery_time = 0.4, combo_open_time = 0.4,
+		combo_window = 0.0, spawns = [larva_spawn.call(5, 50.0)]}, true)))
+	var larva_two := A("res://data/attacks/nest/larva_two.tres", ranged(nest_look.merged({id = &"larva_two",
+		display_name = "Due larve", tags = [&"projectile"], spawns = [larva_spawn.call(2, 14.0)], next_light = larva_swarm}, true)))
+	var larva_shot := A("res://data/attacks/nest/larva_shot.tres", ranged(nest_look.merged({id = &"larva_shot",
+		display_name = "Larva", tags = [&"projectile", &"opener"], spawns = [larva_spawn.call(1, 0.0)], next_light = larva_two}, true)))
+	var larva_brood := A("res://data/attacks/nest/larva_brood.tres", ranged({id = &"larva_brood", display_name = "Covata",
+		form = FORM.AREA, tags = [&"summon", &"finisher"], damage = 3.0, damage_type = DT.BIO, startup_time = 0.3,
+		active_time = 0.1, recovery_time = 0.45, combo_open_time = 0.45, combo_window = 0.0, arm_form = ARM.POD,
+		swing_style = SW.OVERHEAD, slash_color = violet, spawns = [larva_minion.call(ANC.PLAYER, 2, 0)]}))
+	var larva_recall := A("res://data/attacks/nest/larva_recall.tres", ranged({id = &"larva_recall", display_name = "Richiamo",
+		form = FORM.AREA, tags = [&"detonate"], damage = 0.0, damage_type = DT.BIO, startup_time = 0.2, active_time = 0.1,
+		recovery_time = 0.35, combo_open_time = 0.2, combo_window = 0.45, arm_form = ARM.POD, swing_style = SW.OVERHEAD,
+		slash_color = violet, next_heavy = larva_brood, spawns = [S(K.EXPLOSION, {label = "richiamo delle larve",
+			anchor = ANC.PLAYER, radius = 12.0, height = 2.0, damage = 0.0, damage_type = DT.BIO, knockback = 0.0, duration = 0.12,
+			on_hit_effects = [F({consume_status = larva, damage_per_consumed_stack = V(5.0), consumed_damage_type = DT.BIO,
+				heal_source_per_consumed_stack = V(2.0)})], inherit_attack_effects = false, visual_style = VS.RING,
+			color = Color(0.8, 0.5, 1.0, 0.5)})]}))
+
+	var nest_module := module("Infestazione", Color(0.8, 0.5, 1.0, 0.75), {
+		melee = R("Uova", "Colpi +{stacks} {status}; le uccisioni generano {count} larva alleata", {
+			on_hit_effects = [F({status = larva})], extra_spawns = [larva_minion.call(ANC.ON_KILL, 1, 0)]}),
+		projectile = R("Nidiata", "I proiettili che uccidono generano {count} larve alleate", {
+			extra_spawns = [larva_minion.call(ANC.ON_KILL, 2, 0)]}),
+		area = R("Schiusa", "Ogni {n} colpi dell'area nasce una larva alleata", {
+			extra_spawns = [larva_minion.call(ANC.IMPACT, 1, 3)]}),
+		channel = R("Sanguisuga", "Furto di vita del {lifesteal}% del danno", {lifesteal = 0.15}),
+		tags = [R("Banchetto", "Consuma le Larve dei bersagli colpiti: +{heal} vita per carica", {
+			selector = tags_selector([&"finisher"]), on_hit_effects = [F({consume_status = larva,
+				heal_source_per_consumed_stack = V(3.0), damage_per_consumed_stack = V(1.0), consumed_damage_type = DT.BIO})]})]})
+	var nest := weapon(&"parasite_nest", "Nido parassita", "Distanza: larve che si attaccano ai nemici, richiamo che cura, larve alleate.",
+		larva_shot, larva_recall, nest_module, {arm_color = Color(0.35, 0.2, 0.4), arm_emission = Color(0.7, 0.35, 0.9),
+		rest_form = ARM.POD, rest_scale = Vector3(1, 1, 0.9), growth_shape = GS.POD, growth_color = Color(0.8, 0.5, 1.0)})
+
+	# =============================================================================
+	# Fusioni firmate
+	var organ_to_whip := FusionOverride.new()
+	organ_to_whip.fusion_name = "Frusta Voltaica"
+	organ_to_whip.description = "I colpi critici della punta lanciano anche una catena elettrica da 3 rimbalzi."
+	organ_to_whip.module_weapon = organ
+	organ_to_whip.host_weapon = whip
+	organ_to_whip.rule = R("Frusta Voltaica", "I critici della punta lanciano una catena da {jumps} rimbalzi ({spawn_damage} danni)", {
+		extra_spawns = [S(K.CHAIN, {label = "catena voltaica", anchor = ANC.IMPACT, only_on_critical = true, chain_jumps = 3,
+			chain_radius = 6.0, damage_value = V(0.0, 0.5, DMG), damage_type = DT.ELECTRIC, on_hit_effects = [shock1],
+			inherit_attack_effects = false, color = electric})]})
+	save(organ_to_whip, "res://data/fusions/frusta_voltaica.tres")
+
+	var gland: WeaponData = load("res://data/weapons/flame_gland.tres")
+	var incendiary := FusionOverride.new()
+	incendiary.fusion_name = "Spine Incendiarie"
+	incendiary.description = "Le detonazioni delle Spine sono di fuoco e applicano Bruciatura per carica consumata."
+	incendiary.module_weapon = gland
+	incendiary.host_weapon = spine
+	incendiary.selector = tags_selector([&"detonate"])
+	incendiary.rule = R("Spine Incendiarie", "Le detonazioni sono di fuoco: +1 {status} per carica consumata", {
+		override_detonation_damage_type = true, detonation_damage_type = DT.FIRE, detonation_status_per_stack = burn,
+		on_hit_effects = [F({status = burn})]})
+	save(incendiary, "res://data/fusions/spine_incendiarie.tres")
+
+	var devastating := A("res://data/attacks/fusion/devastating_throw.tres", grab.call(&"devastating_throw", "Lancio devastante", 1,
+		{tags = [&"grab", &"finisher"], damage = 20.0, displacement_strength = 22.0, launch_hit_damage = 24.0, wall_slam_damage = 26.0,
+		startup_time = 0.28, recovery_time = 0.55, combo_open_time = 0.55, combo_window = 0.0, arm_form = ARM.FIST,
+		arm_scale = Vector3(1.5, 1.5, 3.8), slash_color = flesh, hitstop = 0.1, screen_shake = 0.5,
+		spawns = [S(K.EXPLOSION, {label = "onda all'atterraggio", anchor = ANC.LAUNCH_END, radius = 2.2, height = 1.2, damage = 14.0,
+			knockback = 8.0, knockback_mode = AttackData.KnockbackMode.RADIAL, duration = 0.15, hitstop = 0.05, screen_shake = 0.3,
+			inherit_attack_effects = false, visual_style = VS.RING, color = flesh})]}))
+	var throw_override := FusionOverride.new()
+	throw_override.fusion_name = "Lancio Devastante"
+	throw_override.description = "L-L-L diventa un lancio unico potentissimo, con impatto contro i muri doppio e onda d'urto all'atterraggio."
+	throw_override.module_weapon = fist
+	throw_override.host_weapon = tentacle
+	throw_override.mode = FusionOverride.Mode.REPLACE
+	var replacement := AttackReplacement.new()
+	replacement.original_id = &"tentacle_double"
+	replacement.attack = devastating
+	throw_override.replacements.assign([replacement])
+	save(throw_override, "res://data/fusions/lancio_devastante.tres")
+
+	var bastion := FusionOverride.new()
+	bastion.fusion_name = "Pugno Bastione"
+	bastion.description = "Durante la carica di H si blocca frontalmente; una parata perfetta porta subito la carica al 100%."
+	bastion.module_weapon = carapace
+	bastion.host_weapon = fist
+	var charge_selector := AttackSelector.new()
+	charge_selector.attack_ids.assign([&"fist_charge"])
+	bastion.selector = charge_selector
+	bastion.behavior = load("res://scripts/fusions/bastion_fist_behavior.gd")
+	bastion.behavior_params = {"guard_arc": 140.0, "damage_reduction": 0.8, "perfect_window": 0.2}
+	save(bastion, "res://data/fusions/pugno_bastione.tres")
+	print("Armi: ", [whip.id, claws.id, fist.id, organ.id, spine.id, tentacle.id, carapace.id, nest.id])

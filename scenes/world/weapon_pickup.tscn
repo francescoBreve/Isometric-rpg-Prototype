@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/world/weapon_pickup.gd" id="1_pickup"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pickup"]
+height = 2.0
+radius = 0.9
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_pickup"]
+radius = 0.25
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+top_radius = 0.7
+bottom_radius = 0.75
+height = 0.06
+
+[sub_resource type="StandardMaterial3D" id="Mat_base"]
+albedo_color = Color(0.15, 0.13, 0.16, 1)
+emission_enabled = true
+emission = Color(0.5, 0.1, 0.15, 1)
+emission_energy_multiplier = 0.4
+
+[node name="WeaponPickup" type="Area3D"]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_pickup")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("CylinderShape3D_pickup")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.03, 0)
+mesh = SubResource("CylinderMesh_base")
+surface_material_override/0 = SubResource("Mat_base")
+
+[node name="Visual" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.8, 0)
+rotation = Vector3(0, 0, 0.6)
+mesh = SubResource("CapsuleMesh_pickup")
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 1.9, 0)
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 10

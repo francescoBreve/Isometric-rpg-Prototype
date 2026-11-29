@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_4ewdt"]
+
+[resource]
+script = ExtResource("1_4ewdt")
+id = &"stun"
+display_name = "Stordimento"
+color = Color(1, 0.95, 0.5, 1)
+duration = 1.5
+stuns = true

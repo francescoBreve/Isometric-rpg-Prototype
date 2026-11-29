@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_i04em"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="2_5ldrx"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_gnwwn"]
+[ext_resource type="Resource" path="res://data/statuses/shock.tres" id="4_50ajf"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="5_7mf6j"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="6_lk80p"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="7_ao8eb"]
+[ext_resource type="Resource" path="res://data/attacks/organ/volt_discharge.tres" id="8_8ibau"]
+[ext_resource type="Resource" path="res://data/attacks/organ/volt_arc.tres" id="9_7a8vo"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="10_hke43"]
+
+[sub_resource type="Resource" id="Resource_i6i8q"]
+script = ExtResource("2_5ldrx")
+factor = 1.0
+source = 2
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_hj3we"]
+script = ExtResource("2_5ldrx")
+base = 2.0
+factor = 0.3
+source = 1
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_3qolc"]
+script = ExtResource("3_gnwwn")
+status = ExtResource("4_50ajf")
+
+[sub_resource type="Resource" id="Resource_0iyur"]
+script = ExtResource("1_i04em")
+kind = 3
+label = "arco esterno"
+anchor = 2
+damage_value = SubResource("Resource_hj3we")
+damage_type = 3
+on_hit_effects = Array[ExtResource("3_gnwwn")]([SubResource("Resource_3qolc")])
+inherit_attack_effects = false
+chain_jumps = 1
+chain_radius = 7.0
+chain_min_distance_value = SubResource("Resource_i6i8q")
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_nl0co"]
+script = ExtResource("5_7mf6j")
+label = "Archi esterni"
+description = "Ogni colpo lancia un arco verso un nemico fuori dall'area ({spawn_damage} danni)"
+extra_spawns = Array[ExtResource("1_i04em")]([SubResource("Resource_0iyur")])
+
+[sub_resource type="Resource" id="Resource_5qvfk"]
+script = ExtResource("3_gnwwn")
+status = ExtResource("4_50ajf")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_awdyv"]
+script = ExtResource("5_7mf6j")
+label = "Sovraccarico"
+description = "+{stacks} {status} per colpo: stordimento rapido"
+on_hit_effects = Array[ExtResource("3_gnwwn")]([SubResource("Resource_5qvfk")])
+
+[sub_resource type="Resource" id="Resource_xufyw"]
+script = ExtResource("2_5ldrx")
+factor = 0.3
+source = 1
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_4apss"]
+script = ExtResource("1_i04em")
+kind = 3
+label = "arco di conduzione"
+anchor = 2
+damage_value = SubResource("Resource_xufyw")
+damage_type = 3
+inherit_attack_effects = false
+chain_jumps = 1
+chain_radius = 4.0
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_hridn"]
+script = ExtResource("3_gnwwn")
+status = ExtResource("4_50ajf")
+
+[sub_resource type="Resource" id="Resource_ahldq"]
+script = ExtResource("5_7mf6j")
+label = "Arco"
+description = "Ogni colpo rimbalza su {jumps} nemico vicino ({spawn_damage} danni), +{stacks} {status}"
+on_hit_effects = Array[ExtResource("3_gnwwn")]([SubResource("Resource_hridn")])
+extra_spawns = Array[ExtResource("1_i04em")]([SubResource("Resource_4apss")])
+
+[sub_resource type="Resource" id="Resource_m4e2l"]
+script = ExtResource("2_5ldrx")
+factor = 0.25
+source = 1
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_huq02"]
+script = ExtResource("1_i04em")
+kind = 3
+label = "rimbalzo conduttore"
+anchor = 3
+damage_value = SubResource("Resource_m4e2l")
+damage_type = 3
+inherit_attack_effects = false
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_k1di0"]
+script = ExtResource("3_gnwwn")
+status = ExtResource("4_50ajf")
+
+[sub_resource type="Resource" id="Resource_3rduo"]
+script = ExtResource("5_7mf6j")
+label = "Conduttore"
+description = "All'impatto rimbalzo su {jumps} nemici ({spawn_damage} danni), +{stacks} {status}"
+on_hit_effects = Array[ExtResource("3_gnwwn")]([SubResource("Resource_k1di0")])
+extra_spawns = Array[ExtResource("1_i04em")]([SubResource("Resource_huq02")])
+
+[sub_resource type="Resource" id="Resource_3tjn3"]
+script = ExtResource("2_5ldrx")
+base = 4.0
+factor = 0.4
+source = 1
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_feq12"]
+script = ExtResource("1_i04em")
+kind = 3
+label = "fulmine a catena"
+anchor = 2
+max_triggers = 1
+spawn_on_miss = true
+damage_value = SubResource("Resource_3tjn3")
+damage_type = 3
+inherit_attack_effects = false
+chain_jumps = 10
+chain_radius = 8.0
+chain_damage_factor = 1.0
+chain_requires_status = ExtResource("4_50ajf")
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_b64nh"]
+script = ExtResource("7_ao8eb")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_d485i"]
+script = ExtResource("5_7mf6j")
+label = "Fulmine a catena"
+description = "Fulmine a catena tra i bersagli con Shock entro {chain_radius} m ({spawn_damage} danni)"
+selector = SubResource("Resource_b64nh")
+extra_spawns = Array[ExtResource("1_i04em")]([SubResource("Resource_feq12")])
+
+[sub_resource type="Resource" id="Resource_57af4"]
+script = ExtResource("6_lk80p")
+display_name = "Conduzione"
+tint = Color(0.55, 0.85, 1, 0.75)
+melee_rule = SubResource("Resource_ahldq")
+projectile_rule = SubResource("Resource_3rduo")
+area_rule = SubResource("Resource_nl0co")
+channel_rule = SubResource("Resource_awdyv")
+tag_rules = Array[ExtResource("5_7mf6j")]([SubResource("Resource_d485i")])
+
+[resource]
+script = ExtResource("10_hke43")
+id = &"bio_organ"
+display_name = "Organo bioelettrico"
+description = "Distanza media: archi che rimbalzano e Shock che stordisce."
+root_light = ExtResource("9_7a8vo")
+root_heavy = ExtResource("8_8ibau")
+module_effect = SubResource("Resource_57af4")
+arm_color = Color(0.2, 0.3, 0.45, 1)
+arm_emission = Color(0.4, 0.8, 1, 1)
+arm_emission_energy = 1.2
+rest_form = 7
+rest_scale = Vector3(1, 1, 0.8)
+growth_shape = 7
+growth_color = Color(0.5, 0.85, 1, 1)

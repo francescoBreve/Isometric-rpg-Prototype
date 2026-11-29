@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=6 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/claws/claw_pounce2.tres" id="1_y85gx"]
+[ext_resource type="Resource" path="res://data/attacks/claws/claw_whirl.tres" id="2_qvmld"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_e8ybb"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_mnj4c"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="5_nojjn"]
+
+[resource]
+script = ExtResource("4_mnj4c")
+id = &"claw_pounce"
+display_name = "Balzo"
+tags = Array[StringName]([&"leap", &"opener"])
+damage = 14.0
+knockback = 5.0
+knockback_mode = 1
+hitstop = 0.02
+screen_shake = 0.06
+startup_time = 0.3
+active_time = 0.1
+recovery_time = 0.25
+combo_window = 0.4
+lunge_distance = 0.0
+move_speed_multiplier = 0.25
+hitbox_shape = 1
+hitbox_size = Vector3(1.8, 1.8, 1.8)
+hitbox_offset = Vector3(0, 0.6, 0)
+movement_mode = 1
+leap_height = 1.4
+next_light = ExtResource("2_qvmld")
+next_heavy = ExtResource("1_y85gx")
+arm_form = 5
+arm_scale = Vector3(1, 1, 1.1)
+swing_style = 2
+slash_arc_degrees = 360.0
+slash_radius = 1.8
+slash_height = 0.1
+slash_color = Color(1, 0.8, 0.25, 0.9)

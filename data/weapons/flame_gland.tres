@@ -1,0 +1,218 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_0nqx4"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_udlac"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="3_h8nt0"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="4_cxf1j"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="5_vrsh8"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="6_ebpno"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="7_67alb"]
+[ext_resource type="Resource" path="res://data/attacks/flame/flame_cone.tres" id="8_7ir4s"]
+[ext_resource type="Resource" path="res://data/attacks/flame/flame_fireball.tres" id="9_hfxwq"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="10_5xycd"]
+
+[sub_resource type="Resource" id="Resource_u7va1"]
+script = ExtResource("3_h8nt0")
+base = 0.6
+factor = 0.03
+source = 1
+clamp_enabled = true
+min_value = 0.5
+max_value = 2.0
+
+[sub_resource type="Resource" id="Resource_dik8v"]
+script = ExtResource("2_udlac")
+status = ExtResource("4_cxf1j")
+intensity = SubResource("Resource_u7va1")
+
+[sub_resource type="Resource" id="Resource_2mios"]
+script = ExtResource("5_vrsh8")
+label = "Braci"
+description = "Aree +{area_time}% di durata, {status} a ogni colpo"
+area_duration_multiplier = 1.5
+on_hit_effects = Array[ExtResource("2_udlac")]([SubResource("Resource_dik8v")])
+
+[sub_resource type="Resource" id="Resource_gsg5q"]
+script = ExtResource("3_h8nt0")
+base = 0.4
+factor = 0.05
+source = 1
+clamp_enabled = true
+min_value = 0.4
+max_value = 1.5
+
+[sub_resource type="Resource" id="Resource_7tjw2"]
+script = ExtResource("2_udlac")
+status = ExtResource("4_cxf1j")
+stacks = 2
+intensity = SubResource("Resource_gsg5q")
+
+[sub_resource type="Resource" id="Resource_55u4u"]
+script = ExtResource("5_vrsh8")
+label = "Alimentare il fuoco"
+description = "Ogni colpo +{stacks} cariche di {status}"
+on_hit_effects = Array[ExtResource("2_udlac")]([SubResource("Resource_7tjw2")])
+
+[sub_resource type="Resource" id="Resource_gmf8a"]
+script = ExtResource("3_h8nt0")
+base = 1.0
+factor = 0.25
+source = 1
+clamp_enabled = true
+min_value = 1.0
+max_value = 12.0
+
+[sub_resource type="Resource" id="Resource_0ccma"]
+script = ExtResource("3_h8nt0")
+base = 0.5
+factor = 0.05
+source = 1
+clamp_enabled = true
+min_value = 0.5
+max_value = 3.0
+
+[sub_resource type="Resource" id="Resource_l8wtb"]
+script = ExtResource("2_udlac")
+bonus_damage = SubResource("Resource_gmf8a")
+bonus_damage_type = 1
+status = ExtResource("4_cxf1j")
+intensity = SubResource("Resource_0ccma")
+
+[sub_resource type="Resource" id="Resource_o7ese"]
+script = ExtResource("5_vrsh8")
+label = "Lama infuocata"
+description = "+{bonus} danni da fuoco, {status} x{stacks} (intensità {intensity})"
+on_hit_effects = Array[ExtResource("2_udlac")]([SubResource("Resource_l8wtb")])
+tint = Color(1, 0.5, 0.1, 0.9)
+
+[sub_resource type="Resource" id="Resource_bfkid"]
+script = ExtResource("3_h8nt0")
+base = 3.0
+factor = 0.3
+source = 1
+clamp_enabled = true
+min_value = 3.0
+max_value = 12.0
+
+[sub_resource type="Resource" id="Resource_v54rg"]
+script = ExtResource("3_h8nt0")
+base = 1.0
+factor = 1.0
+source = 2
+clamp_enabled = true
+min_value = 1.0
+max_value = 2.5
+
+[sub_resource type="Resource" id="Resource_myfv1"]
+script = ExtResource("1_0nqx4")
+kind = 2
+label = "scoppio di fuoco"
+anchor = 3
+damage_value = SubResource("Resource_bfkid")
+damage_type = 1
+knockback_mode = 1
+inherit_attack_effects = false
+area_shape = 1
+radius_value = SubResource("Resource_v54rg")
+duration = 0.12
+color = Color(1, 0.5, 0.12, 0.9)
+visual_style = 2
+
+[sub_resource type="Resource" id="Resource_arwx3"]
+script = ExtResource("1_0nqx4")
+kind = 1
+label = "scia infuocata"
+anchor = 4
+repeat_interval = 0.12
+damage = 1.5
+damage_type = 1
+knockback = 0.0
+inherit_attack_effects = false
+radius = 0.5
+height = 0.5
+duration = 1.2
+hit_interval = 0.4
+color = Color(1, 0.45, 0.1, 0.5)
+visual_style = 4
+
+[sub_resource type="Resource" id="Resource_t8xko"]
+script = ExtResource("5_vrsh8")
+label = "Scia e scoppio"
+description = "Scoppio di fuoco a fine corsa ({radius} m, {spawn_damage} danni) e scia infuocata"
+extra_spawns = Array[ExtResource("1_0nqx4")]([SubResource("Resource_myfv1"), SubResource("Resource_arwx3")])
+
+[sub_resource type="Resource" id="Resource_4y7uh"]
+script = ExtResource("3_h8nt0")
+base = 6.0
+factor = 0.5
+source = 1
+clamp_enabled = true
+min_value = 6.0
+max_value = 30.0
+
+[sub_resource type="Resource" id="Resource_kq6jf"]
+script = ExtResource("3_h8nt0")
+base = 0.6
+factor = 0.9
+source = 2
+clamp_enabled = true
+min_value = 1.2
+max_value = 4.0
+
+[sub_resource type="Resource" id="Resource_d8a6o"]
+script = ExtResource("1_0nqx4")
+kind = 2
+label = "esplosione di fuoco"
+anchor = 2
+max_triggers = 1
+spawn_on_miss = true
+damage_value = SubResource("Resource_4y7uh")
+damage_type = 1
+knockback = 6.0
+knockback_mode = 1
+hitstop = 0.05
+screen_shake = 0.3
+inherit_attack_effects = false
+area_shape = 1
+radius_value = SubResource("Resource_kq6jf")
+height = 1.4
+color = Color(1, 0.5, 0.1, 0.85)
+visual_style = 2
+
+[sub_resource type="Resource" id="Resource_vlkul"]
+script = ExtResource("7_67alb")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_6ss8o"]
+script = ExtResource("5_vrsh8")
+label = "Esplosione finale"
+description = "Esplosione di fuoco all'impatto ({radius} m, {spawn_damage} danni)"
+selector = SubResource("Resource_vlkul")
+extra_spawns = Array[ExtResource("1_0nqx4")]([SubResource("Resource_d8a6o")])
+
+[sub_resource type="Resource" id="Resource_856ou"]
+script = ExtResource("6_ebpno")
+display_name = "Combustione"
+tint = Color(1, 0.5, 0.12, 0.85)
+melee_rule = SubResource("Resource_o7ese")
+projectile_rule = SubResource("Resource_t8xko")
+area_rule = SubResource("Resource_2mios")
+channel_rule = SubResource("Resource_55u4u")
+tag_rules = Array[ExtResource("5_vrsh8")]([SubResource("Resource_6ss8o")])
+
+[resource]
+script = ExtResource("10_5xycd")
+id = &"flame_gland"
+display_name = "Ghiandola lanciafiamme"
+description = "Media distanza: palle di fuoco e fiammate, pesanti lenti."
+root_light = ExtResource("9_hfxwq")
+root_heavy = ExtResource("8_7ir4s")
+module_effect = SubResource("Resource_856ou")
+arm_color = Color(0.5, 0.16, 0.07, 1)
+arm_emission = Color(1, 0.35, 0.05, 1)
+arm_emission_energy = 0.9
+rest_form = 3
+rest_scale = Vector3(1, 1, 0.6)
+attachment_shape = 3
+growth_shape = 3
+growth_color = Color(1, 0.45, 0.1, 1)

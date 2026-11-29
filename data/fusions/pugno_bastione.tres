@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/fusions/bastion_fist_behavior.gd" id="1_obkfv"]
+[ext_resource type="Resource" path="res://data/weapons/tumor_fist.tres" id="2_w23rw"]
+[ext_resource type="Resource" path="res://data/weapons/carapace.tres" id="3_akthr"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="4_pg7dv"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="5_1ddpx"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="6_c8jsp"]
+
+[sub_resource type="Resource" id="Resource_12sj2"]
+script = ExtResource("6_c8jsp")
+attack_ids = Array[StringName]([&"fist_charge"])
+
+[resource]
+script = ExtResource("5_1ddpx")
+fusion_name = "Pugno Bastione"
+description = "Durante la carica di H si blocca frontalmente; una parata perfetta porta subito la carica al 100%."
+module_weapon = ExtResource("3_akthr")
+host_weapon = ExtResource("2_w23rw")
+selector = SubResource("Resource_12sj2")
+behavior = ExtResource("1_obkfv")
+behavior_params = {
+"damage_reduction": 0.8,
+"guard_arc": 140.0,
+"perfect_window": 0.2
+}

@@ -1,0 +1,353 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/dummy/training_dummy.tscn" id="2_dummy"]
+[ext_resource type="Script" path="res://scripts/camera/isometric_camera.gd" id="3_camera"]
+[ext_resource type="Script" path="res://scripts/ui/debug_hud.gd" id="4_hud"]
+[ext_resource type="Shader" path="res://shaders/grid_floor.gdshader" id="5_grid"]
+[ext_resource type="PackedScene" path="res://scenes/world/weapon_pickup.tscn" id="6_pickup"]
+[ext_resource type="Resource" path="res://data/weapons/flame_gland.tres" id="7_gland"]
+[ext_resource type="Resource" path="res://data/weapons/acid_sac.tres" id="8_sac"]
+[ext_resource type="Script" path="res://scripts/ui/weapon_menu.gd" id="9_menu"]
+[ext_resource type="Script" path="res://scripts/horde/horde_portal.gd" id="60_portal"]
+[ext_resource type="Script" path="res://scripts/horde/horde_gateway.gd" id="61_gateway"]
+[ext_resource type="PackedScene" path="res://scenes/horde/horde_room.tscn" id="62_room"]
+[ext_resource type="Resource" path="res://data/weapons/whip_tail.tres" id="40_whip_tail"]
+[ext_resource type="Resource" path="res://data/weapons/hook_claws.tres" id="41_hook_claws"]
+[ext_resource type="Resource" path="res://data/weapons/tumor_fist.tres" id="42_tumor_fist"]
+[ext_resource type="Resource" path="res://data/weapons/bio_organ.tres" id="43_bio_organ"]
+[ext_resource type="Resource" path="res://data/weapons/spine_launcher.tres" id="44_spine_launcher"]
+[ext_resource type="Resource" path="res://data/weapons/tentacle_mass.tres" id="45_tentacle_mass"]
+[ext_resource type="Resource" path="res://data/weapons/carapace.tres" id="46_carapace"]
+[ext_resource type="Resource" path="res://data/weapons/parasite_nest.tres" id="47_parasite_nest"]
+[ext_resource type="PackedScene" path="res://scenes/dummy/training_dummy_turret.tscn" id="50_turret"]
+[ext_resource type="PackedScene" path="res://scenes/dummy/training_dummy_aggressor.tscn" id="51_aggressor"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.035, 0.03, 0.045, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.38, 0.48, 1)
+ambient_light_energy = 0.7
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.05
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_floor"]
+render_priority = 0
+shader = ExtResource("5_grid")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_floor"]
+material = SubResource("ShaderMaterial_floor")
+size = Vector2(40, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.2, 0.19, 0.23, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_obstacle"]
+albedo_color = Color(0.3, 0.27, 0.3, 1)
+roughness = 0.7
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_x"]
+material = SubResource("Mat_wall")
+size = Vector3(42, 2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_x"]
+size = Vector3(42, 2, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_z"]
+material = SubResource("Mat_wall")
+size = Vector3(1, 2, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_z"]
+size = Vector3(1, 2, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+material = SubResource("Mat_obstacle")
+size = Vector3(2, 1.5, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
+size = Vector3(2, 1.5, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_long"]
+material = SubResource("Mat_obstacle")
+size = Vector3(7, 2, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_long"]
+size = Vector3(7, 2, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pillar"]
+material = SubResource("Mat_obstacle")
+top_radius = 0.8
+bottom_radius = 0.8
+height = 3.0
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pillar"]
+height = 3.0
+radius = 0.8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+bg_color = Color(0, 0, 0, 0.55)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[node name="TestArena" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, 0.55, 0)
+light_color = Color(1, 0.93, 0.88, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("PlaneMesh_floor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.5, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="Walls" type="Node3D" parent="."]
+
+[node name="WallNorth" type="StaticBody3D" parent="Walls"]
+position = Vector3(0, 1, -20.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallNorth"]
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/WallNorth"]
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="WallSouth" type="StaticBody3D" parent="Walls"]
+position = Vector3(0, 1, 20.5)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallSouth"]
+mesh = SubResource("BoxMesh_wall_x")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/WallSouth"]
+shape = SubResource("BoxShape3D_wall_x")
+
+[node name="WallWest" type="StaticBody3D" parent="Walls"]
+position = Vector3(-20.5, 1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallWest"]
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/WallWest"]
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="WallEast" type="StaticBody3D" parent="Walls"]
+position = Vector3(20.5, 1, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Walls/WallEast"]
+mesh = SubResource("BoxMesh_wall_z")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Walls/WallEast"]
+shape = SubResource("BoxShape3D_wall_z")
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="CrateA" type="StaticBody3D" parent="Obstacles"]
+position = Vector3(6, 0.75, -3)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/CrateA"]
+mesh = SubResource("BoxMesh_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/CrateA"]
+shape = SubResource("BoxShape3D_crate")
+
+[node name="CrateB" type="StaticBody3D" parent="Obstacles"]
+position = Vector3(-3, 0.75, 6)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/CrateB"]
+mesh = SubResource("BoxMesh_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/CrateB"]
+shape = SubResource("BoxShape3D_crate")
+
+[node name="CrateC" type="StaticBody3D" parent="Obstacles"]
+position = Vector3(-11, 0.75, -9)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/CrateC"]
+mesh = SubResource("BoxMesh_crate")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/CrateC"]
+shape = SubResource("BoxShape3D_crate")
+
+[node name="LongWall" type="StaticBody3D" parent="Obstacles"]
+position = Vector3(5, 1, 6)
+rotation = Vector3(0, 0.7853982, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/LongWall"]
+mesh = SubResource("BoxMesh_long")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/LongWall"]
+shape = SubResource("BoxShape3D_long")
+
+[node name="Pillar" type="StaticBody3D" parent="Obstacles"]
+position = Vector3(10, 1.5, 10)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Pillar"]
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Pillar"]
+shape = SubResource("CylinderShape3D_pillar")
+
+[node name="Pillar2" type="StaticBody3D" parent="Obstacles"]
+position = Vector3(-12, 1.5, 7)
+
+[node name="Mesh" type="MeshInstance3D" parent="Obstacles/Pillar2"]
+mesh = SubResource("CylinderMesh_pillar")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Obstacles/Pillar2"]
+shape = SubResource("CylinderShape3D_pillar")
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="Dummy1" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(-4, 0, -4)
+
+[node name="Dummy2" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(-1.2, 0, -6)
+
+[node name="Dummy3" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(-6, 0, -1.2)
+
+[node name="Pickups" type="Node3D" parent="."]
+
+[node name="FlameGlandPickup" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(3, 0, 3)
+weapon = ExtResource("7_gland")
+
+[node name="AcidSacPickup" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-3.5, 0, 3.5)
+weapon = ExtResource("8_sac")
+
+[node name="WeaponMenu" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("9_menu")
+player = NodePath("../Player")
+
+
+[node name="Rack0" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, -10.0)
+weapon = ExtResource("40_whip_tail")
+
+[node name="Rack1" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, -7.4)
+weapon = ExtResource("41_hook_claws")
+
+[node name="Rack2" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, -4.8)
+weapon = ExtResource("42_tumor_fist")
+
+[node name="Rack3" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, -2.2)
+weapon = ExtResource("43_bio_organ")
+
+[node name="Rack4" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, 0.4)
+weapon = ExtResource("44_spine_launcher")
+
+[node name="Rack5" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, 3.0)
+weapon = ExtResource("45_tentacle_mass")
+
+[node name="Rack6" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, 5.6)
+weapon = ExtResource("46_carapace")
+
+[node name="Rack7" parent="Pickups" instance=ExtResource("6_pickup")]
+position = Vector3(-17, 0, 8.2)
+weapon = ExtResource("47_parasite_nest")
+
+[node name="ClusterA1" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(8, 0, -12)
+
+[node name="ClusterA2" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(9.6, 0, -12.6)
+
+[node name="ClusterA3" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(8.6, 0, -14.2)
+
+[node name="ClusterA4" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(10.4, 0, -14.6)
+
+[node name="WallDummy1" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(15, 0, -4)
+
+[node name="WallDummy2" parent="Dummies" instance=ExtResource("2_dummy")]
+position = Vector3(15.5, 0, -6.5)
+
+[node name="TurretDummy" parent="Dummies" instance=ExtResource("50_turret")]
+position = Vector3(2, 0, 14)
+
+[node name="AggressorDummy" parent="Dummies" instance=ExtResource("51_aggressor")]
+position = Vector3(-8, 0, 13)
+
+[node name="HordePortal" type="Area3D" parent="."]
+position = Vector3(6, 0, 16.5)
+script = ExtResource("60_portal")
+
+[node name="HordeGateway" type="Node" parent="." node_paths=PackedStringArray("player", "camera", "entry_portal")]
+script = ExtResource("61_gateway")
+player = NodePath("../Player")
+camera = NodePath("../IsometricCamera")
+room_scene = ExtResource("62_room")
+entry_portal = NodePath("../HordePortal")
+
+[node name="IsometricCamera" type="Camera3D" parent="." node_paths=PackedStringArray("target")]
+current = true
+projection = 1
+size = 17.0
+far = 200.0
+script = ExtResource("3_camera")
+target = NodePath("../Player")
+
+[node name="DebugHUD" type="CanvasLayer" parent="." node_paths=PackedStringArray("player")]
+script = ExtResource("4_hud")
+player = NodePath("../Player")
+
+[node name="Panel" type="PanelContainer" parent="DebugHUD"]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 520.0
+offset_bottom = 60.0
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Margin" type="MarginContainer" parent="DebugHUD/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Label" type="Label" parent="DebugHUD/Panel/Margin"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "..."
+
+[node name="Controls" type="Label" parent="DebugHUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 1000.0
+offset_bottom = -12.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.7)
+theme_override_font_sizes/font_size = 16
+text = "..."

@@ -1,0 +1,155 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_57bol"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_17ygu"]
+[ext_resource type="Resource" path="res://data/statuses/entangled.tres" id="3_un32f"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="4_n7rhs"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="5_r6umd"]
+[ext_resource type="Resource" path="res://data/statuses/pinned.tres" id="6_xjq2w"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="7_0qu3y"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="8_7h22i"]
+[ext_resource type="Resource" path="res://data/attacks/tentacle/tentacle_field.tres" id="9_6bg8w"]
+[ext_resource type="Resource" path="res://data/attacks/tentacle/tentacle_grab.tres" id="10_2ufjx"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="11_yu182"]
+
+[sub_resource type="Resource" id="Resource_aqb6p"]
+script = ExtResource("2_17ygu")
+status = ExtResource("3_un32f")
+
+[sub_resource type="Resource" id="Resource_8di1l"]
+script = ExtResource("4_n7rhs")
+label = "Avvolgere"
+description = "Ogni colpo dell'area applica {stacks} {status}"
+on_hit_effects = Array[ExtResource("2_17ygu")]([SubResource("Resource_aqb6p")])
+
+[sub_resource type="Resource" id="Resource_is33e"]
+script = ExtResource("2_17ygu")
+status = ExtResource("3_un32f")
+
+[sub_resource type="Resource" id="Resource_nxs33"]
+script = ExtResource("4_n7rhs")
+label = "Avvinghiare"
+description = "Ogni colpo +{stacks} {status}: al massimo trabocca in Immobilizzato"
+on_hit_effects = Array[ExtResource("2_17ygu")]([SubResource("Resource_is33e")])
+
+[sub_resource type="Resource" id="Resource_1hm0q"]
+script = ExtResource("5_r6umd")
+base = 0.6
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_fq2dk"]
+script = ExtResource("2_17ygu")
+status = ExtResource("6_xjq2w")
+duration = SubResource("Resource_1hm0q")
+chance = 0.15
+
+[sub_resource type="Resource" id="Resource_842cq"]
+script = ExtResource("4_n7rhs")
+label = "Morsa"
+description = "{chance}% di possibilità di {status} ({effect_duration} s)"
+on_hit_effects = Array[ExtResource("2_17ygu")]([SubResource("Resource_fq2dk")])
+
+[sub_resource type="Resource" id="Resource_mnsxb"]
+script = ExtResource("5_r6umd")
+base = 1.0
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_fass5"]
+script = ExtResource("2_17ygu")
+status = ExtResource("6_xjq2w")
+duration = SubResource("Resource_mnsxb")
+
+[sub_resource type="Resource" id="Resource_8t1qr"]
+script = ExtResource("1_57bol")
+kind = 2
+label = "tentacolo"
+anchor = 3
+damage = 2.0
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_17ygu")]([SubResource("Resource_fass5")])
+inherit_attack_effects = false
+radius = 1.2
+color = Color(0.3, 0.75, 0.6, 0.9)
+visual_style = 5
+
+[sub_resource type="Resource" id="Resource_2qggt"]
+script = ExtResource("4_n7rhs")
+label = "Tentacolo a fine corsa"
+description = "A fine corsa un tentacolo immobilizza chi è vicino ({radius} m)"
+extra_spawns = Array[ExtResource("1_57bol")]([SubResource("Resource_8t1qr")])
+
+[sub_resource type="Resource" id="Resource_3a1li"]
+script = ExtResource("5_r6umd")
+base = 0.6
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_f4hff"]
+script = ExtResource("2_17ygu")
+status = ExtResource("6_xjq2w")
+duration = SubResource("Resource_3a1li")
+
+[sub_resource type="Resource" id="Resource_mf08k"]
+script = ExtResource("5_r6umd")
+base = 1.5
+factor = 0.3
+source = 2
+clamp_enabled = true
+min_value = 1.5
+max_value = 3.0
+
+[sub_resource type="Resource" id="Resource_a7rfk"]
+script = ExtResource("1_57bol")
+kind = 1
+label = "tentacolo che trattiene"
+anchor = 2
+max_triggers = 1
+spawn_on_miss = true
+damage = 1.0
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_17ygu")]([SubResource("Resource_f4hff")])
+inherit_attack_effects = false
+radius_value = SubResource("Resource_mf08k")
+height = 1.0
+duration = 2.0
+hit_interval = 0.5
+color = Color(0.3, 0.75, 0.6, 0.45)
+visual_style = 4
+
+[sub_resource type="Resource" id="Resource_60l8m"]
+script = ExtResource("8_7h22i")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_k48kt"]
+script = ExtResource("4_n7rhs")
+label = "Trattenere"
+description = "Un tentacolo all'impatto trattiene i nemici ({radius} m, {duration} s)"
+selector = SubResource("Resource_60l8m")
+extra_spawns = Array[ExtResource("1_57bol")]([SubResource("Resource_a7rfk")])
+
+[sub_resource type="Resource" id="Resource_dqq6k"]
+script = ExtResource("7_0qu3y")
+display_name = "Presa"
+tint = Color(0.3, 0.75, 0.6, 0.75)
+melee_rule = SubResource("Resource_842cq")
+projectile_rule = SubResource("Resource_2qggt")
+area_rule = SubResource("Resource_8di1l")
+channel_rule = SubResource("Resource_nxs33")
+tag_rules = Array[ExtResource("4_n7rhs")]([SubResource("Resource_k48kt")])
+
+[resource]
+script = ExtResource("11_yu182")
+id = &"tentacle_mass"
+display_name = "Massa tentacolare"
+description = "Media distanza: afferra, lancia, immobilizza."
+root_light = ExtResource("10_2ufjx")
+root_heavy = ExtResource("9_6bg8w")
+module_effect = SubResource("Resource_dqq6k")
+arm_color = Color(0.2, 0.32, 0.28, 1)
+arm_emission = Color(0.3, 0.65, 0.55, 1)
+rest_form = 9
+rest_scale = Vector3(1, 1, 1)
+growth_shape = 9
+growth_color = Color(0.3, 0.75, 0.6, 1)

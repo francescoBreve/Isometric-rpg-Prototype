@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_43d5v"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_tmtca"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_ue0hi"]
+
+[sub_resource type="Resource" id="Resource_v7uiw"]
+script = ExtResource("3_ue0hi")
+kind = 2
+label = "anello di fuoco"
+damage = 22.0
+damage_type = 1
+knockback = 8.0
+knockback_mode = 1
+hitstop = 0.08
+screen_shake = 0.5
+radius = 3.2
+height = 1.4
+duration = 0.2
+color = Color(1, 0.45, 0.1, 0.85)
+visual_style = 3
+
+[resource]
+script = ExtResource("2_tmtca")
+id = &"flame_ring"
+display_name = "Anello di fuoco"
+form = 2
+tags = Array[StringName]([&"area", &"finisher"])
+damage = 22.0
+damage_type = 1
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.3
+active_time = 0.12
+recovery_time = 0.5
+combo_open_time = 0.5
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.0
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_ue0hi")]([SubResource("Resource_v7uiw")])
+arm_form = 1
+arm_scale = Vector3(1.8, 1.8, 1.4)
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(1, 0.5, 0.12, 0.9)

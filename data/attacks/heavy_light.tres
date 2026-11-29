@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_attack"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"heavy_light"
+display_name = "Colpo di ritorno"
+tags = Array[StringName]([&"slash", &"quick"])
+damage = 14.0
+knockback = 5.0
+hitstop = 0.04
+screen_shake = 0.15
+startup_time = 0.05
+active_time = 0.08
+recovery_time = 0.25
+combo_open_time = 0.25
+combo_window = 0.0
+lunge_distance = 0.7
+move_speed_multiplier = 0.25
+hitbox_size = Vector3(2, 1.2, 1.6)
+hitbox_offset = Vector3(0, 0.9, -1)
+arm_form = 0
+arm_scale = Vector3(0.8, 0.8, 1.8)
+swing_style = 0
+swing_left_to_right = true
+slash_arc_degrees = 150.0
+slash_radius = 2.1
+slash_color = Color(1, 0.35, 0.3, 0.85)

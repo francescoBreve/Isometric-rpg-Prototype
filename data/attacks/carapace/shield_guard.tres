@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=7 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/carapace/shield_counter_h.tres" id="1_cw2i5"]
+[ext_resource type="Resource" path="res://data/attacks/carapace/shield_counter_l.tres" id="2_3krhe"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_dr475"]
+[ext_resource type="Resource" path="res://data/statuses/stun.tres" id="4_gqn1k"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="5_wrbsu"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="6_a1lve"]
+
+[resource]
+script = ExtResource("5_wrbsu")
+id = &"shield_guard"
+display_name = "Parata"
+tags = Array[StringName]([&"guard"])
+damage = 0.0
+knockback = 0.0
+screen_shake = 0.12
+startup_time = 0.05
+active_time = 0.05
+combo_open_time = 0.2
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.25
+hitbox_size = Vector3(1.6, 1.2, 1.2)
+hitbox_offset = Vector3(0, 0.9, -0.9)
+hold_mode = 2
+hold_move_multiplier = 0.3
+guard_arc_degrees = 140.0
+guard_damage_reduction = 0.8
+parry_stun_status = ExtResource("4_gqn1k")
+counter_window = 0.9
+counter_light = ExtResource("2_3krhe")
+counter_heavy = ExtResource("1_cw2i5")
+arm_form = 10
+arm_scale = Vector3(1.6, 1.6, 0.8)
+swing_style = 3
+slash_arc_degrees = 60.0
+slash_radius = 1.6
+slash_color = Color(0.65, 0.75, 0.9, 0.9)

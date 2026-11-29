@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_r3kgu"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_5oify"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_su8xr"]
+
+[resource]
+script = ExtResource("2_5oify")
+id = &"claw_whirl"
+display_name = "Raffica rotante"
+tags = Array[StringName]([&"slash"])
+damage = 4.0
+knockback = 1.0
+hitstop = 0.02
+screen_shake = 0.06
+startup_time = 0.04
+active_time = 0.3
+recovery_time = 0.25
+combo_open_time = 0.25
+combo_window = 0.0
+lunge_distance = 0.4
+move_speed_multiplier = 0.25
+hit_interval = 0.1
+hitbox_shape = 1
+hitbox_size = Vector3(1.9, 1.9, 1.9)
+hitbox_offset = Vector3(0, 0.9, 0)
+arm_form = 5
+arm_scale = Vector3(1, 1, 1.1)
+slash_arc_degrees = 360.0
+slash_color = Color(1, 0.8, 0.25, 0.9)

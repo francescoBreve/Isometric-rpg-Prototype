@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_attack"]
+[ext_resource type="Resource" path="res://data/attacks/light_3.tres" id="2_light_3"]
+[ext_resource type="Resource" path="res://data/attacks/light_light_heavy.tres" id="3_light_light_heavy"]
+
+[resource]
+script = ExtResource("1_attack")
+id = &"light_2"
+display_name = "Rovescio"
+tags = Array[StringName]([&"slash"])
+damage = 12.0
+knockback = 3.5
+hitstop = 0.035
+screen_shake = 0.14
+startup_time = 0.07
+active_time = 0.08
+recovery_time = 0.22
+combo_open_time = 0.08
+combo_window = 0.3
+lunge_distance = 0.6
+move_speed_multiplier = 0.25
+hitbox_size = Vector3(1.9, 1.2, 1.5)
+hitbox_offset = Vector3(0, 0.9, -1)
+arm_form = 0
+arm_scale = Vector3(0.8, 0.8, 1.8)
+swing_style = 0
+swing_left_to_right = true
+slash_arc_degrees = 140.0
+slash_radius = 2.0
+slash_color = Color(1, 0.3, 0.25, 0.85)
+next_light = ExtResource("2_light_3")
+next_heavy = ExtResource("3_light_light_heavy")

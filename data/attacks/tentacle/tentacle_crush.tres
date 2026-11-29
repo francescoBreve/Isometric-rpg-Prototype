@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_2uv4b"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_gsro8"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_87hj4"]
+[ext_resource type="Resource" path="res://data/statuses/pinned.tres" id="4_68yyy"]
+
+[sub_resource type="Resource" id="Resource_5fcyt"]
+script = ExtResource("1_2uv4b")
+bonus_vs_status = ExtResource("4_68yyy")
+bonus_vs_status_multiplier = 2.5
+
+[sub_resource type="Resource" id="Resource_0f3bn"]
+script = ExtResource("3_87hj4")
+kind = 2
+label = "stritolamento"
+offset = Vector3(0, 0, -3)
+damage = 16.0
+knockback = 2.0
+hitstop = 0.06
+screen_shake = 0.3
+on_hit_effects = Array[ExtResource("1_2uv4b")]([SubResource("Resource_5fcyt")])
+radius = 2.4
+height = 1.4
+color = Color(0.3, 0.75, 0.6, 0.9)
+visual_style = 5
+
+[resource]
+script = ExtResource("2_gsro8")
+id = &"tentacle_crush"
+display_name = "Stritolamento"
+form = 2
+tags = Array[StringName]([&"area", &"finisher"])
+damage = 16.0
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.3
+active_time = 0.1
+recovery_time = 0.5
+combo_open_time = 0.5
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_87hj4")]([SubResource("Resource_0f3bn")])
+arm_form = 9
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.3, 0.75, 0.6, 0.9)

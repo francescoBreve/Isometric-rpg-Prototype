@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=8 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/organ/volt_field.tres" id="1_k4y0x"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_e3h45"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_2f1qo"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_g054a"]
+[ext_resource type="Resource" path="res://data/statuses/shock.tres" id="5_ch73q"]
+
+[sub_resource type="Resource" id="Resource_oultv"]
+script = ExtResource("2_e3h45")
+status = ExtResource("5_ch73q")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_asvtd"]
+script = ExtResource("4_g054a")
+kind = 2
+label = "scarica"
+damage_type = 3
+knockback_mode = 1
+hitstop = 0.04
+screen_shake = 0.2
+on_hit_effects = Array[ExtResource("2_e3h45")]([SubResource("Resource_oultv")])
+radius = 3.0
+height = 1.4
+color = Color(0.55, 0.85, 1, 0.95)
+visual_style = 2
+
+[resource]
+script = ExtResource("3_2f1qo")
+id = &"volt_discharge"
+display_name = "Scarica"
+form = 2
+tags = Array[StringName]([&"area"])
+damage_type = 3
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.2
+active_time = 0.1
+recovery_time = 0.35
+combo_open_time = 0.2
+combo_window = 0.4
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_g054a")]([SubResource("Resource_asvtd")])
+next_heavy = ExtResource("1_k4y0x")
+arm_form = 7
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.55, 0.85, 1, 0.95)

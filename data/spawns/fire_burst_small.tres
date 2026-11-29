@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AttackSpawn" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_ds067"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="2_xbwl3"]
+
+[resource]
+script = ExtResource("2_xbwl3")
+kind = 2
+label = "esplosione della palla"
+damage = 6.0
+damage_type = 1
+knockback_mode = 1
+hitstop = 0.02
+screen_shake = 0.06
+area_shape = 1
+radius = 1.4
+duration = 0.12
+color = Color(1, 0.55, 0.15, 0.8)
+visual_style = 2

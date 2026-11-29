@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_1fps7"]
+[ext_resource type="Resource" path="res://data/statuses/shock.tres" id="2_cchu8"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_xr5ta"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_l0kxv"]
+
+[sub_resource type="Resource" id="Resource_3qolc"]
+script = ExtResource("1_1fps7")
+status = ExtResource("2_cchu8")
+
+[sub_resource type="Resource" id="Resource_gp86w"]
+script = ExtResource("4_l0kxv")
+kind = 3
+label = "arco elettrico"
+damage = 6.0
+damage_type = 3
+on_hit_effects = Array[ExtResource("1_1fps7")]([SubResource("Resource_3qolc")])
+inherit_attack_effects = false
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_d805t"]
+script = ExtResource("4_l0kxv")
+label = "dardo elettrico"
+offset = Vector3(0.25, 1, -0.9)
+count = 3
+spread_degrees = 30.0
+damage = 7.0
+damage_type = 3
+speed = 34.0
+max_range = 10.0
+projectile_radius = 0.2
+end_spawns = Array[Resource]([SubResource("Resource_gp86w")])
+color = Color(0.55, 0.85, 1, 0.95)
+
+[resource]
+script = ExtResource("3_xr5ta")
+id = &"volt_fan"
+display_name = "Tre archi"
+form = 1
+tags = Array[StringName]([&"chain", &"finisher"])
+damage = 7.0
+damage_type = 3
+on_hit_effects = Array[ExtResource("1_1fps7")]([SubResource("Resource_3qolc")])
+hitstop = 0.0
+screen_shake = 0.0
+active_time = 0.04
+recovery_time = 0.38
+combo_open_time = 0.38
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_l0kxv")]([SubResource("Resource_d805t")])
+arm_form = 7
+arm_scale = Vector3(1.1, 1.1, 1)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(0.55, 0.85, 1, 0.95)

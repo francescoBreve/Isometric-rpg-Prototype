@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/enemies/horde/spitter_fan.tres" id="1_ka101"]
+[ext_resource type="Resource" path="res://data/enemies/horde/spitter_shot.tres" id="2_vxjww"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/spitter.tscn" id="3_gqxv2"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="4_pw7po"]
+
+[resource]
+script = ExtResource("4_pw7po")
+id = &"spitter"
+display_name = "Sputatore"
+scene = ExtResource("3_gqxv2")
+max_health = 30.0
+move_speed = 3.8
+knockback_scale = 0.4
+preferred_min_distance = 7.0
+preferred_max_distance = 10.0
+retreat_distance = 5.0
+poise_threshold = 10.0
+poise_decay = 20.0
+attack = ExtResource("2_vxjww")
+attack_range = 12.0
+attack_cooldown = 1.6
+alt_attack = ExtResource("1_ka101")
+alt_min_level = 4
+alt_chance = 0.5
+body_shape = 1
+body_size = Vector3(0.9, 1.8, 0.9)
+body_color = Color(0.3, 0.35, 0.15, 1)
+accent_color = Color(0.75, 1, 0.3, 1)
+telegraph_color = Color(0.8, 1, 0.2, 0.55)
+cost = 5.0
+base_weight = 0.6
+weight_per_level = 0.25
+min_level = 2
+max_share = 0.35

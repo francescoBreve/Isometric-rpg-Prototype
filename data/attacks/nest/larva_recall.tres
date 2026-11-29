@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=11 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/nest/larva_brood.tres" id="1_mjb0f"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_tmdsm"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_dsrfa"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_4f7xk"]
+[ext_resource type="Resource" path="res://data/statuses/larva.tres" id="5_xlg2b"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="6_fvojo"]
+
+[sub_resource type="Resource" id="Resource_q260n"]
+script = ExtResource("6_fvojo")
+base = 5.0
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_6q5wn"]
+script = ExtResource("6_fvojo")
+base = 2.0
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_nfyrx"]
+script = ExtResource("2_tmdsm")
+consume_status = ExtResource("5_xlg2b")
+damage_per_consumed_stack = SubResource("Resource_q260n")
+consumed_damage_type = 4
+heal_source_per_consumed_stack = SubResource("Resource_6q5wn")
+
+[sub_resource type="Resource" id="Resource_st1ed"]
+script = ExtResource("4_4f7xk")
+kind = 2
+label = "richiamo delle larve"
+damage = 0.0
+damage_type = 4
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_tmdsm")]([SubResource("Resource_nfyrx")])
+inherit_attack_effects = false
+radius = 12.0
+height = 2.0
+duration = 0.12
+color = Color(0.8, 0.5, 1, 0.5)
+visual_style = 3
+
+[resource]
+script = ExtResource("3_dsrfa")
+id = &"larva_recall"
+display_name = "Richiamo"
+form = 2
+tags = Array[StringName]([&"detonate"])
+damage = 0.0
+damage_type = 4
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.2
+active_time = 0.1
+recovery_time = 0.35
+combo_open_time = 0.2
+combo_window = 0.45
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_4f7xk")]([SubResource("Resource_st1ed")])
+next_heavy = ExtResource("1_mjb0f")
+arm_form = 11
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.8, 0.5, 1, 0.95)

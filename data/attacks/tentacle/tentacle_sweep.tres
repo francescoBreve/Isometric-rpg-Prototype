@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/tentacle/tentacle_double.tres" id="1_vlt2u"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_jflk2"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_lc1x0"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_wrxl0"]
+
+[resource]
+script = ExtResource("3_lc1x0")
+id = &"tentacle_sweep"
+display_name = "Sferzata tentacolare"
+tags = Array[StringName]([&"slash"])
+damage = 12.0
+knockback = 8.0
+screen_shake = 0.12
+startup_time = 0.16
+active_time = 0.1
+recovery_time = 0.3
+combo_open_time = 0.12
+combo_window = 0.4
+lunge_distance = 0.2
+hitbox_size = Vector3(3.4, 1, 2)
+hitbox_offset = Vector3(0, 0.9, -1.4)
+next_light = ExtResource("1_vlt2u")
+arm_form = 9
+arm_scale = Vector3(1, 1, 2.6)
+slash_arc_degrees = 150.0
+slash_radius = 2.6
+slash_color = Color(0.3, 0.75, 0.6, 0.9)

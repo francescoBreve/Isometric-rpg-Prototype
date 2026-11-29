@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dummy/training_dummy.gd" id="1_dummy"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="3_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/status_effect_component.gd" id="4_status"]
+[ext_resource type="Script" path="res://scripts/combat/knockback_component.gd" id="5_knockback"]
+[ext_resource type="Script" path="res://scripts/combat/status_stack_visuals.gd" id="6_stacks"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_body"]
+height = 1.8
+radius = 0.45
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hurt"]
+height = 2.0
+radius = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
+top_radius = 0.38
+bottom_radius = 0.45
+height = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_head"]
+albedo_color = Color(0.4, 0.36, 0.3, 1)
+roughness = 0.85
+
+[sub_resource type="SphereMesh" id="SphereMesh_head"]
+material = SubResource("Mat_head")
+radius = 0.3
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="Mat_base"]
+albedo_color = Color(0.2, 0.2, 0.22, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_base"]
+material = SubResource("Mat_base")
+top_radius = 0.6
+bottom_radius = 0.65
+height = 0.12
+
+[node name="TrainingDummy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_dummy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CylinderShape3D_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+max_health = 120.0
+regen_delay = 1.5
+regen_rate = 80.0
+
+[node name="Status" type="Node" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("4_status")
+health = NodePath("../Health")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health", "status")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("3_hurtbox")
+health = NodePath("../Health")
+status = NodePath("../Status")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 1, 0)
+shape = SubResource("CylinderShape3D_hurt")
+
+[node name="Knockback" type="Node" parent="." node_paths=PackedStringArray("body", "health", "status", "hurtbox")]
+script = ExtResource("5_knockback")
+body = NodePath("..")
+health = NodePath("../Health")
+status = NodePath("../Status")
+hurtbox = NodePath("../Hurtbox")
+
+[node name="StackVisuals" type="Node3D" parent="." node_paths=PackedStringArray("status")]
+script = ExtResource("6_stacks")
+status = NodePath("../Status")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.06, 0)
+mesh = SubResource("CylinderMesh_base")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Body" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 0.85, 0)
+mesh = SubResource("CylinderMesh_body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual"]
+position = Vector3(0, 1.85, 0)
+mesh = SubResource("SphereMesh_head")
+
+[node name="HpLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.6, 0)
+pixel_size = 0.005
+billboard = 1
+no_depth_test = true
+text = "120 / 120"
+font_size = 40
+outline_size = 10
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 3.0, 0)
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+font_size = 36
+outline_size = 10

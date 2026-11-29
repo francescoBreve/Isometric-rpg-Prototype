@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=10 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/organ/volt_ball.tres" id="1_6eyxg"]
+[ext_resource type="Resource" path="res://data/attacks/organ/volt_arc3.tres" id="2_eni6u"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_qtgkn"]
+[ext_resource type="Resource" path="res://data/statuses/shock.tres" id="4_oy5yb"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="5_4i8hp"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="6_vhrlp"]
+
+[sub_resource type="Resource" id="Resource_3qolc"]
+script = ExtResource("3_qtgkn")
+status = ExtResource("4_oy5yb")
+
+[sub_resource type="Resource" id="Resource_k2uts"]
+script = ExtResource("6_vhrlp")
+kind = 3
+label = "arco elettrico"
+damage = 6.0
+damage_type = 3
+on_hit_effects = Array[ExtResource("3_qtgkn")]([SubResource("Resource_3qolc")])
+inherit_attack_effects = false
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_ymfjs"]
+script = ExtResource("6_vhrlp")
+label = "dardo elettrico"
+offset = Vector3(0.25, 1, -0.9)
+damage = 7.0
+damage_type = 3
+speed = 34.0
+max_range = 10.0
+projectile_radius = 0.2
+end_spawns = Array[Resource]([SubResource("Resource_k2uts")])
+color = Color(0.55, 0.85, 1, 0.95)
+
+[resource]
+script = ExtResource("5_4i8hp")
+id = &"volt_arc"
+display_name = "Arco elettrico"
+form = 1
+tags = Array[StringName]([&"chain", &"opener"])
+damage = 7.0
+damage_type = 3
+on_hit_effects = Array[ExtResource("3_qtgkn")]([SubResource("Resource_3qolc")])
+hitstop = 0.0
+screen_shake = 0.0
+active_time = 0.04
+combo_open_time = 0.08
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("6_vhrlp")]([SubResource("Resource_ymfjs")])
+next_light = ExtResource("2_eni6u")
+next_heavy = ExtResource("1_6eyxg")
+arm_form = 7
+arm_scale = Vector3(1.1, 1.1, 1)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(0.55, 0.85, 1, 0.95)

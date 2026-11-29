@@ -1,0 +1,169 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=30 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_86crv"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_wflp8"]
+[ext_resource type="Resource" path="res://data/statuses/slow.tres" id="3_8ywp2"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="4_sq6b6"]
+[ext_resource type="Resource" path="res://data/statuses/corrosion.tres" id="5_uvrrq"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="6_5ca52"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="7_vg5av"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="8_wpmis"]
+[ext_resource type="Resource" path="res://data/attacks/acid/acid_pool.tres" id="9_x0lpf"]
+[ext_resource type="Resource" path="res://data/attacks/acid/acid_spit.tres" id="10_5clky"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="11_x6m8g"]
+
+[sub_resource type="Resource" id="Resource_5wf2i"]
+script = ExtResource("2_wflp8")
+status = ExtResource("3_8ywp2")
+
+[sub_resource type="Resource" id="Resource_tpw8u"]
+script = ExtResource("4_sq6b6")
+label = "Zona corrosiva"
+description = "Aree +{area}% di raggio, {status}"
+area_radius_multiplier = 1.3
+on_hit_effects = Array[ExtResource("2_wflp8")]([SubResource("Resource_5wf2i")])
+
+[sub_resource type="Resource" id="Resource_n2t1l"]
+script = ExtResource("2_wflp8")
+status = ExtResource("5_uvrrq")
+stacks = 2
+
+[sub_resource type="Resource" id="Resource_kwtko"]
+script = ExtResource("4_sq6b6")
+label = "Corrosione rapida"
+description = "{status} x{stacks} a ogni colpo"
+on_hit_effects = Array[ExtResource("2_wflp8")]([SubResource("Resource_n2t1l")])
+
+[sub_resource type="Resource" id="Resource_edch8"]
+script = ExtResource("2_wflp8")
+status = ExtResource("5_uvrrq")
+
+[sub_resource type="Resource" id="Resource_wy3bp"]
+script = ExtResource("4_sq6b6")
+label = "Lama corrosiva"
+description = "{status} x{stacks} (+{status_bonus}% danni subiti per carica)"
+on_hit_effects = Array[ExtResource("2_wflp8")]([SubResource("Resource_edch8")])
+
+[sub_resource type="Resource" id="Resource_51l27"]
+script = ExtResource("6_5ca52")
+base = 1.5
+factor = 0.15
+source = 1
+clamp_enabled = true
+min_value = 1.5
+max_value = 6.0
+
+[sub_resource type="Resource" id="Resource_fgp26"]
+script = ExtResource("2_wflp8")
+status = ExtResource("5_uvrrq")
+
+[sub_resource type="Resource" id="Resource_pf6s2"]
+script = ExtResource("6_5ca52")
+base = 0.8
+factor = 0.8
+source = 2
+clamp_enabled = true
+min_value = 0.9
+max_value = 2.0
+
+[sub_resource type="Resource" id="Resource_752ou"]
+script = ExtResource("1_86crv")
+kind = 1
+label = "pozza acida"
+anchor = 3
+damage_value = SubResource("Resource_51l27")
+damage_type = 2
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_wflp8")]([SubResource("Resource_fgp26")])
+inherit_attack_effects = false
+radius_value = SubResource("Resource_pf6s2")
+height = 0.6
+duration = 2.5
+hit_interval = 0.5
+color = Color(0.45, 0.95, 0.2, 0.5)
+visual_style = 4
+
+[sub_resource type="Resource" id="Resource_4sj5c"]
+script = ExtResource("4_sq6b6")
+label = "Pozza a fine corsa"
+description = "Pozza acida a fine corsa ({radius} m, {duration} s)"
+extra_spawns = Array[ExtResource("1_86crv")]([SubResource("Resource_752ou")])
+
+[sub_resource type="Resource" id="Resource_nf1ql"]
+script = ExtResource("6_5ca52")
+base = 2.0
+factor = 0.1
+source = 1
+clamp_enabled = true
+min_value = 2.0
+max_value = 6.0
+
+[sub_resource type="Resource" id="Resource_tydc7"]
+script = ExtResource("2_wflp8")
+status = ExtResource("5_uvrrq")
+
+[sub_resource type="Resource" id="Resource_4snax"]
+script = ExtResource("6_5ca52")
+base = 1.0
+factor = 0.35
+source = 2
+clamp_enabled = true
+min_value = 1.2
+max_value = 2.5
+
+[sub_resource type="Resource" id="Resource_w5qv5"]
+script = ExtResource("1_86crv")
+kind = 1
+label = "pozza acida"
+anchor = 2
+max_triggers = 1
+spawn_on_miss = true
+damage_value = SubResource("Resource_nf1ql")
+damage_type = 2
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_wflp8")]([SubResource("Resource_tydc7")])
+inherit_attack_effects = false
+radius_value = SubResource("Resource_4snax")
+height = 0.6
+duration = 3.0
+hit_interval = 0.5
+color = Color(0.45, 0.95, 0.2, 0.5)
+visual_style = 4
+
+[sub_resource type="Resource" id="Resource_gjodn"]
+script = ExtResource("8_wpmis")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_kj8eh"]
+script = ExtResource("4_sq6b6")
+label = "Pozza finale"
+description = "Pozza acida all'impatto ({radius} m, {duration} s)"
+selector = SubResource("Resource_gjodn")
+extra_spawns = Array[ExtResource("1_86crv")]([SubResource("Resource_w5qv5")])
+
+[sub_resource type="Resource" id="Resource_g3y8s"]
+script = ExtResource("7_vg5av")
+display_name = "Corrosione"
+tint = Color(0.5, 1, 0.25, 0.8)
+melee_rule = SubResource("Resource_wy3bp")
+projectile_rule = SubResource("Resource_4sj5c")
+area_rule = SubResource("Resource_tpw8u")
+channel_rule = SubResource("Resource_kwtko")
+tag_rules = Array[ExtResource("4_sq6b6")]([SubResource("Resource_kj8eh")])
+
+[resource]
+script = ExtResource("11_x6m8g")
+id = &"acid_sac"
+display_name = "Sacca acida"
+description = "Controllo della zona: sputi e pozze corrosive."
+root_light = ExtResource("10_5clky")
+root_heavy = ExtResource("9_x0lpf")
+module_effect = SubResource("Resource_g3y8s")
+arm_color = Color(0.25, 0.35, 0.1, 1)
+arm_emission = Color(0.4, 0.9, 0.1, 1)
+arm_emission_energy = 0.7
+rest_form = 1
+rest_scale = Vector3(1, 1, 0.5)
+attachment_shape = 1
+attachment_color = Color(0.5, 1, 0.2, 1)
+growth_color = Color(0.5, 1, 0.25, 1)

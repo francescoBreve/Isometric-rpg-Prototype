@@ -1,0 +1,159 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_d3qnv"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_rgdor"]
+[ext_resource type="Resource" path="res://data/statuses/larva.tres" id="3_gwda2"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="4_5kj1a"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="5_idobe"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="6_4lh6p"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="7_2j2qf"]
+[ext_resource type="Resource" path="res://data/attacks/nest/larva_recall.tres" id="8_jqujo"]
+[ext_resource type="Resource" path="res://data/attacks/nest/larva_shot.tres" id="9_sw0am"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="10_asaes"]
+
+[sub_resource type="Resource" id="Resource_5kida"]
+script = ExtResource("2_rgdor")
+status = ExtResource("3_gwda2")
+
+[sub_resource type="Resource" id="Resource_855il"]
+script = ExtResource("1_d3qnv")
+kind = 4
+label = "larva alleata"
+anchor = 2
+every_n_hits = 3
+offset = Vector3(0, 0, -0.6)
+spread_degrees = 60.0
+damage = 3.0
+damage_type = 4
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_rgdor")]([SubResource("Resource_5kida")])
+inherit_attack_effects = false
+hit_interval = 0.5
+minion_type = &"larva"
+minion_max_alive = 6
+minion_speed = 6.0
+minion_lifetime = 10.0
+color = Color(0.8, 0.5, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_fmo47"]
+script = ExtResource("4_5kj1a")
+label = "Schiusa"
+description = "Ogni {n} colpi dell'area nasce una larva alleata"
+extra_spawns = Array[ExtResource("1_d3qnv")]([SubResource("Resource_855il")])
+
+[sub_resource type="Resource" id="Resource_vccdr"]
+script = ExtResource("4_5kj1a")
+label = "Sanguisuga"
+description = "Furto di vita del {lifesteal}% del danno"
+lifesteal = 0.15
+
+[sub_resource type="Resource" id="Resource_o5nyx"]
+script = ExtResource("1_d3qnv")
+kind = 4
+label = "larva alleata"
+anchor = 6
+offset = Vector3(0, 0, -0.6)
+spread_degrees = 60.0
+damage = 3.0
+damage_type = 4
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_rgdor")]([SubResource("Resource_5kida")])
+inherit_attack_effects = false
+hit_interval = 0.5
+minion_type = &"larva"
+minion_max_alive = 6
+minion_speed = 6.0
+minion_lifetime = 10.0
+color = Color(0.8, 0.5, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_panal"]
+script = ExtResource("2_rgdor")
+status = ExtResource("3_gwda2")
+
+[sub_resource type="Resource" id="Resource_ofmiw"]
+script = ExtResource("4_5kj1a")
+label = "Uova"
+description = "Colpi +{stacks} {status}; le uccisioni generano {count} larva alleata"
+on_hit_effects = Array[ExtResource("2_rgdor")]([SubResource("Resource_panal")])
+extra_spawns = Array[ExtResource("1_d3qnv")]([SubResource("Resource_o5nyx")])
+
+[sub_resource type="Resource" id="Resource_1225p"]
+script = ExtResource("1_d3qnv")
+kind = 4
+label = "larva alleata"
+anchor = 6
+offset = Vector3(0, 0, -0.6)
+count = 2
+spread_degrees = 60.0
+damage = 3.0
+damage_type = 4
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_rgdor")]([SubResource("Resource_5kida")])
+inherit_attack_effects = false
+hit_interval = 0.5
+minion_type = &"larva"
+minion_max_alive = 6
+minion_speed = 6.0
+minion_lifetime = 10.0
+color = Color(0.8, 0.5, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_n3p6w"]
+script = ExtResource("4_5kj1a")
+label = "Nidiata"
+description = "I proiettili che uccidono generano {count} larve alleate"
+extra_spawns = Array[ExtResource("1_d3qnv")]([SubResource("Resource_1225p")])
+
+[sub_resource type="Resource" id="Resource_7ci8a"]
+script = ExtResource("6_4lh6p")
+base = 1.0
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_mskud"]
+script = ExtResource("6_4lh6p")
+base = 3.0
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_t02tj"]
+script = ExtResource("2_rgdor")
+consume_status = ExtResource("3_gwda2")
+damage_per_consumed_stack = SubResource("Resource_7ci8a")
+consumed_damage_type = 4
+heal_source_per_consumed_stack = SubResource("Resource_mskud")
+
+[sub_resource type="Resource" id="Resource_a6h1a"]
+script = ExtResource("7_2j2qf")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_xinri"]
+script = ExtResource("4_5kj1a")
+label = "Banchetto"
+description = "Consuma le Larve dei bersagli colpiti: +{heal} vita per carica"
+selector = SubResource("Resource_a6h1a")
+on_hit_effects = Array[ExtResource("2_rgdor")]([SubResource("Resource_t02tj")])
+
+[sub_resource type="Resource" id="Resource_582ym"]
+script = ExtResource("5_idobe")
+display_name = "Infestazione"
+tint = Color(0.8, 0.5, 1, 0.75)
+melee_rule = SubResource("Resource_ofmiw")
+projectile_rule = SubResource("Resource_n3p6w")
+area_rule = SubResource("Resource_fmo47")
+channel_rule = SubResource("Resource_vccdr")
+tag_rules = Array[ExtResource("4_5kj1a")]([SubResource("Resource_xinri")])
+
+[resource]
+script = ExtResource("10_asaes")
+id = &"parasite_nest"
+display_name = "Nido parassita"
+description = "Distanza: larve che si attaccano ai nemici, richiamo che cura, larve alleate."
+root_light = ExtResource("9_sw0am")
+root_heavy = ExtResource("8_jqujo")
+module_effect = SubResource("Resource_582ym")
+arm_color = Color(0.35, 0.2, 0.4, 1)
+arm_emission = Color(0.7, 0.35, 0.9, 1)
+rest_form = 11
+rest_scale = Vector3(1, 1, 0.9)
+growth_shape = 11
+growth_color = Color(0.8, 0.5, 1, 1)

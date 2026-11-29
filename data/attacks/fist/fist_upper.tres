@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/fist/fist_double.tres" id="1_na62a"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_a56ro"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_2340w"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_tjwm2"]
+
+[resource]
+script = ExtResource("3_2340w")
+id = &"fist_upper"
+display_name = "Montante"
+tags = Array[StringName]([&"rising"])
+damage = 20.0
+knockback = 8.0
+wall_slam_damage = 8.0
+hitstop = 0.08
+screen_shake = 0.3
+startup_time = 0.2
+active_time = 0.1
+recovery_time = 0.35
+combo_open_time = 0.2
+combo_window = 0.4
+lunge_distance = 0.5
+move_speed_multiplier = 0.15
+hitbox_size = Vector3(1.6, 1.2, 1.4)
+next_light = ExtResource("1_na62a")
+arm_form = 6
+arm_scale = Vector3(1.3, 1.3, 1)
+swing_style = 1
+slash_arc_degrees = 90.0
+slash_radius = 1.8
+slash_color = Color(0.9, 0.55, 0.5, 0.9)

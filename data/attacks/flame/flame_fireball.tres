@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=8 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/flame/flame_jet.tres" id="1_edfig"]
+[ext_resource type="Resource" path="res://data/attacks/flame/flame_fireball_fast.tres" id="2_00g17"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_107ne"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_ebdtw"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="5_tqtaq"]
+[ext_resource type="Resource" path="res://data/spawns/fire_burst_small.tres" id="6_h63v1"]
+
+[sub_resource type="Resource" id="Resource_yfhuq"]
+script = ExtResource("5_tqtaq")
+label = "palla di fuoco"
+offset = Vector3(0.25, 1, -0.9)
+damage = 12.0
+damage_type = 1
+hitstop = 0.015
+screen_shake = 0.04
+end_spawns = Array[Resource]([ExtResource("6_h63v1")])
+color = Color(1, 0.5, 0.12, 0.95)
+
+[resource]
+script = ExtResource("4_ebdtw")
+id = &"flame_fireball"
+display_name = "Palla di fuoco"
+form = 1
+tags = Array[StringName]([&"projectile", &"opener"])
+damage = 12.0
+damage_type = 1
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.12
+active_time = 0.06
+recovery_time = 0.26
+combo_open_time = 0.12
+lunge_distance = 0.0
+move_speed_multiplier = 0.6
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("5_tqtaq")]([SubResource("Resource_yfhuq")])
+next_light = ExtResource("2_00g17")
+next_heavy = ExtResource("1_edfig")
+arm_form = 3
+arm_scale = Vector3(1.2, 1.2, 1)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(1, 0.5, 0.12, 0.9)

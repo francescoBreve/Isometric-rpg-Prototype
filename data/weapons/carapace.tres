@@ -1,0 +1,103 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_wpfei"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_7joiv"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="3_vh35k"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="4_44i2j"]
+[ext_resource type="Resource" path="res://data/statuses/armor.tres" id="5_2mhfb"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="6_j44vr"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="7_yvdar"]
+[ext_resource type="Resource" path="res://data/statuses/stun.tres" id="8_bmmq4"]
+[ext_resource type="Resource" path="res://data/attacks/carapace/shield_guard.tres" id="9_kj5rf"]
+[ext_resource type="Resource" path="res://data/attacks/carapace/shield_bash.tres" id="10_aqwti"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="11_nhd8j"]
+
+[sub_resource type="Resource" id="Resource_n0kg3"]
+script = ExtResource("3_vh35k")
+label = "Riparo"
+description = "-{area_protection}% di danni subiti finché sei dentro le tue aree"
+source_damage_taken_multiplier_in_areas = 0.75
+
+[sub_resource type="Resource" id="Resource_lloun"]
+script = ExtResource("3_vh35k")
+label = "Canale corazzato"
+description = "Super armor per tutto il canale"
+grants_super_armor = true
+
+[sub_resource type="Resource" id="Resource_iyo3l"]
+script = ExtResource("4_44i2j")
+kind = 2
+
+[sub_resource type="Resource" id="Resource_gtn5y"]
+script = ExtResource("3_vh35k")
+label = "Bastione"
+description = "Sui pesanti: super armor e -{damage_reduction}% di danni subiti"
+selector = SubResource("Resource_iyo3l")
+grants_super_armor = true
+damage_taken_multiplier_during_attack = 0.7
+
+[sub_resource type="Resource" id="Resource_67s13"]
+script = ExtResource("2_7joiv")
+status = ExtResource("5_2mhfb")
+apply_to_source = true
+
+[sub_resource type="Resource" id="Resource_8osjn"]
+script = ExtResource("3_vh35k")
+label = "Corazza"
+description = "Ogni colpo +{stacks} {status} a te ({status_bonus}% danni subiti per carica)"
+on_hit_effects = Array[ExtResource("2_7joiv")]([SubResource("Resource_67s13")])
+
+[sub_resource type="Resource" id="Resource_n7sce"]
+script = ExtResource("3_vh35k")
+label = "Scudo volante"
+description = "Proiettili +{proj_radius}% di raggio che distruggono i proiettili nemici"
+projectile_radius_multiplier = 1.4
+destroys_enemy_projectiles = true
+
+[sub_resource type="Resource" id="Resource_n1qe7"]
+script = ExtResource("7_yvdar")
+base = 0.5
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_xaa8m"]
+script = ExtResource("2_7joiv")
+status = ExtResource("8_bmmq4")
+duration = SubResource("Resource_n1qe7")
+
+[sub_resource type="Resource" id="Resource_l7xsq"]
+script = ExtResource("4_44i2j")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_gcu62"]
+script = ExtResource("3_vh35k")
+label = "Stordire"
+description = "{status} di {effect_duration} s sui bersagli colpiti"
+selector = SubResource("Resource_l7xsq")
+on_hit_effects = Array[ExtResource("2_7joiv")]([SubResource("Resource_xaa8m")])
+
+[sub_resource type="Resource" id="Resource_ljm3w"]
+script = ExtResource("6_j44vr")
+display_name = "Carapace"
+tint = Color(0.65, 0.75, 0.9, 0.7)
+global_rule = SubResource("Resource_gtn5y")
+melee_rule = SubResource("Resource_8osjn")
+projectile_rule = SubResource("Resource_n7sce")
+area_rule = SubResource("Resource_n0kg3")
+channel_rule = SubResource("Resource_lloun")
+tag_rules = Array[ExtResource("3_vh35k")]([SubResource("Resource_gcu62")])
+
+[resource]
+script = ExtResource("11_nhd8j")
+id = &"carapace"
+display_name = "Carapace"
+description = "Corto raggio, difensiva: colpi di scudo, parata perfetta e contrattacchi."
+root_light = ExtResource("10_aqwti")
+root_heavy = ExtResource("9_kj5rf")
+module_effect = SubResource("Resource_ljm3w")
+arm_color = Color(0.3, 0.32, 0.38, 1)
+arm_emission = Color(0.5, 0.6, 0.75, 1)
+rest_form = 10
+rest_scale = Vector3(1, 1, 0.8)
+growth_shape = 10
+growth_color = Color(0.65, 0.75, 0.9, 1)

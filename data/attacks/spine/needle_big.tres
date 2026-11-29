@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_n3cmy"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_ki50k"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_1fyef"]
+[ext_resource type="Resource" path="res://data/statuses/thorn.tres" id="4_dfaj3"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="5_mad00"]
+
+[sub_resource type="Resource" id="Resource_y36gr"]
+script = ExtResource("5_mad00")
+base = 4.0
+factor = 0.2
+source = 1
+clamp_enabled = true
+min_value = 4.0
+max_value = 10.0
+
+[sub_resource type="Resource" id="Resource_1ilr4"]
+script = ExtResource("1_n3cmy")
+consume_status = ExtResource("4_dfaj3")
+damage_per_consumed_stack = SubResource("Resource_y36gr")
+
+[sub_resource type="Resource" id="Resource_a0xgm"]
+script = ExtResource("3_1fyef")
+label = "ago grande"
+offset = Vector3(0.25, 1, -0.9)
+damage = 12.0
+hitstop = 0.04
+on_hit_effects = Array[ExtResource("1_n3cmy")]([SubResource("Resource_1ilr4")])
+speed = 20.0
+color = Color(0.8, 0.92, 0.95, 0.95)
+visual_style = 6
+
+[resource]
+script = ExtResource("2_ki50k")
+id = &"needle_big"
+display_name = "Ago detonatore"
+form = 1
+tags = Array[StringName]([&"detonate", &"finisher"])
+damage = 12.0
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.16
+active_time = 0.06
+recovery_time = 0.38
+combo_open_time = 0.38
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_1fyef")]([SubResource("Resource_a0xgm")])
+arm_form = 8
+arm_scale = Vector3(1, 1, 1)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(0.8, 0.92, 0.95, 0.95)

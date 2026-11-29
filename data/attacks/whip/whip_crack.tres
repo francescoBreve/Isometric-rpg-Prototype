@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_vi0j2"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_odx4v"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_0fv4q"]
+
+[resource]
+script = ExtResource("2_odx4v")
+id = &"whip_crack"
+display_name = "Schiocco"
+tags = Array[StringName]([&"thrust", &"sweet_spot", &"finisher"])
+damage = 20.0
+knockback = 6.0
+hitstop = 0.07
+screen_shake = 0.3
+startup_time = 0.16
+active_time = 0.1
+recovery_time = 0.4
+combo_open_time = 0.4
+combo_window = 0.0
+lunge_distance = 0.4
+move_speed_multiplier = 0.3
+hitbox_size = Vector3(0.8, 1, 5)
+hitbox_offset = Vector3(0, 0.9, -2.6)
+sweet_spot_fraction = 0.4
+sweet_spot_multiplier = 2.0
+arm_form = 4
+arm_scale = Vector3(1, 1, 5.2)
+swing_style = 3
+slash_arc_degrees = 10.0
+slash_radius = 5.2
+slash_color = Color(0.95, 0.35, 0.55, 0.9)

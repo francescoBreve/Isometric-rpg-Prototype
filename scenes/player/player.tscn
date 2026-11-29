@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/player/player_input.gd" id="2_input"]
+[ext_resource type="Script" path="res://scripts/player/player_movement.gd" id="3_movement"]
+[ext_resource type="Script" path="res://scripts/player/player_dash.gd" id="4_dash"]
+[ext_resource type="Script" path="res://scripts/player/player_combat.gd" id="5_combat"]
+[ext_resource type="Resource" path="res://data/weapons/blade_arm.tres" id="6_blade"]
+[ext_resource type="Script" path="res://scripts/player/player_arsenal.gd" id="7_arsenal"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="17_weapon_data"]
+[ext_resource type="Resource" path="res://data/weapons/flame_gland.tres" id="18_gland"]
+[ext_resource type="Resource" path="res://data/weapons/acid_sac.tres" id="19_sac"]
+[ext_resource type="Resource" path="res://data/weapons/whip_tail.tres" id="30_whip_tail"]
+[ext_resource type="Resource" path="res://data/weapons/hook_claws.tres" id="31_hook_claws"]
+[ext_resource type="Resource" path="res://data/weapons/tumor_fist.tres" id="32_tumor_fist"]
+[ext_resource type="Resource" path="res://data/weapons/bio_organ.tres" id="33_bio_organ"]
+[ext_resource type="Resource" path="res://data/weapons/spine_launcher.tres" id="34_spine_launcher"]
+[ext_resource type="Resource" path="res://data/weapons/tentacle_mass.tres" id="35_tentacle_mass"]
+[ext_resource type="Resource" path="res://data/weapons/carapace.tres" id="36_carapace"]
+[ext_resource type="Resource" path="res://data/weapons/parasite_nest.tres" id="37_parasite_nest"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawner.gd" id="13_spawner"]
+[ext_resource type="Script" path="res://scripts/combat/status_effect_component.gd" id="20_status"]
+[ext_resource type="PackedScene" path="res://scenes/combat/chain.tscn" id="21_chain"]
+[ext_resource type="PackedScene" path="res://scenes/combat/minion.tscn" id="22_minion"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="14_projectile"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hit_area.tscn" id="15_area"]
+[ext_resource type="PackedScene" path="res://scenes/combat/explosion.tscn" id="16_explosion"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="8_health"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="9_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="10_hitbox"]
+[ext_resource type="Script" path="res://scripts/player/player_visuals.gd" id="11_visuals"]
+[ext_resource type="Script" path="res://scripts/player/aim_indicator.gd" id="12_aim"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="Curve" id="Curve_dash"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), -1.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_body"]
+albedo_color = Color(0.1, 0.09, 0.11, 1)
+roughness = 0.55
+rim_enabled = true
+rim = 0.4
+rim_tint = 0.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+material = SubResource("Mat_body")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_visor"]
+albedo_color = Color(1, 0.25, 0.15, 1)
+emission_enabled = true
+emission = Color(1, 0.2, 0.1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="BoxMesh" id="BoxMesh_visor"]
+material = SubResource("Mat_visor")
+size = Vector3(0.42, 0.1, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Mat_flesh"]
+albedo_color = Color(0.62, 0.1, 0.12, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.45, 0.02, 0.05, 1)
+emission_energy_multiplier = 0.6
+
+[sub_resource type="BoxMesh" id="BoxMesh_blade"]
+material = SubResource("Mat_flesh")
+size = Vector3(0.1, 0.07, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mass"]
+material = SubResource("Mat_flesh")
+size = Vector3(0.24, 0.18, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spike"]
+material = SubResource("Mat_flesh")
+top_radius = 0.0
+bottom_radius = 0.13
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tube"]
+material = SubResource("Mat_flesh")
+top_radius = 0.09
+bottom_radius = 0.14
+height = 1.0
+radial_segments = 10
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_marker"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.3, 0.85)
+
+[sub_resource type="TorusMesh" id="TorusMesh_marker"]
+material = SubResource("Mat_marker")
+inner_radius = 0.22
+outer_radius = 0.32
+rings = 24
+ring_segments = 6
+
+[sub_resource type="PrismMesh" id="PrismMesh_arrow"]
+material = SubResource("Mat_marker")
+size = Vector3(0.32, 0.32, 0.04)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Input" type="Node" parent="."]
+script = ExtResource("2_input")
+
+[node name="Movement" type="Node" parent="."]
+script = ExtResource("3_movement")
+
+[node name="Dash" type="Node" parent="."]
+script = ExtResource("4_dash")
+speed_curve = SubResource("Curve_dash")
+
+[node name="Arsenal" type="Node" parent="." node_paths=PackedStringArray("combat", "dash")]
+script = ExtResource("7_arsenal")
+starting_weapons = Array[ExtResource("17_weapon_data")]([ExtResource("6_blade")])
+unlockable_weapons = Array[ExtResource("17_weapon_data")]([ExtResource("18_gland"), ExtResource("19_sac"), ExtResource("30_whip_tail"), ExtResource("31_hook_claws"), ExtResource("32_tumor_fist"), ExtResource("33_bio_organ"), ExtResource("34_spine_launcher"), ExtResource("35_tentacle_mass"), ExtResource("36_carapace"), ExtResource("37_parasite_nest")])
+combat = NodePath("../Combat")
+dash = NodePath("../Dash")
+
+[node name="Combat" type="Node" parent="." node_paths=PackedStringArray("arsenal", "hitbox", "spawner", "input_component", "status")]
+script = ExtResource("5_combat")
+arsenal = NodePath("../Arsenal")
+hitbox = NodePath("../Hitbox")
+spawner = NodePath("../Spawner")
+input_component = NodePath("../Input")
+status = NodePath("../Status")
+
+[node name="Spawner" type="Node" parent="."]
+script = ExtResource("13_spawner")
+projectile_scene = ExtResource("14_projectile")
+hit_area_scene = ExtResource("15_area")
+explosion_scene = ExtResource("16_explosion")
+chain_scene = ExtResource("21_chain")
+minion_scene = ExtResource("22_minion")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("8_health")
+
+[node name="Status" type="Node" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("20_status")
+health = NodePath("../Health")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health", "status")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("9_hurtbox")
+health = NodePath("../Health")
+status = NodePath("../Status")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 8
+script = ExtResource("10_hitbox")
+
+[node name="Visuals" type="Node3D" parent="." node_paths=PackedStringArray("combat", "dash", "arsenal")]
+script = ExtResource("11_visuals")
+combat = NodePath("../Combat")
+dash = NodePath("../Dash")
+arsenal = NodePath("../Arsenal")
+
+[node name="Body" type="MeshInstance3D" parent="Visuals"]
+position = Vector3(0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_body")
+
+[node name="Visor" type="MeshInstance3D" parent="Visuals/Body"]
+position = Vector3(0, 0.55, -0.33)
+mesh = SubResource("BoxMesh_visor")
+
+[node name="ArmPivot" type="Node3D" parent="Visuals"]
+position = Vector3(0.42, 1.15, -0.05)
+
+[node name="ArmShape" type="Node3D" parent="Visuals/ArmPivot"]
+
+[node name="Blade" type="MeshInstance3D" parent="Visuals/ArmPivot/ArmShape"]
+position = Vector3(0, 0, -0.5)
+mesh = SubResource("BoxMesh_blade")
+
+[node name="Mass" type="MeshInstance3D" parent="Visuals/ArmPivot/ArmShape"]
+visible = false
+position = Vector3(0, 0, -0.5)
+mesh = SubResource("BoxMesh_mass")
+
+[node name="Spike" type="MeshInstance3D" parent="Visuals/ArmPivot/ArmShape"]
+visible = false
+position = Vector3(0, 0, -0.5)
+rotation = Vector3(-1.5707964, 0, 0)
+mesh = SubResource("CylinderMesh_spike")
+
+[node name="Tube" type="MeshInstance3D" parent="Visuals/ArmPivot/ArmShape"]
+visible = false
+position = Vector3(0, 0, -0.5)
+rotation = Vector3(-1.5707964, 0, 0)
+mesh = SubResource("CylinderMesh_tube")
+
+[node name="SlashArc" type="MeshInstance3D" parent="Visuals"]
+visible = false
+
+[node name="AimIndicator" type="Node3D" parent="." node_paths=PackedStringArray("input_component")]
+script = ExtResource("12_aim")
+input_component = NodePath("../Input")
+
+[node name="Marker" type="MeshInstance3D" parent="AimIndicator"]
+transform = Transform3D(1, 0, 0, 0, 0.15, 0, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_marker")
+
+[node name="Arrow" type="Node3D" parent="AimIndicator"]
+
+[node name="ArrowMesh" type="MeshInstance3D" parent="AimIndicator/Arrow"]
+position = Vector3(0, 0.06, -1.05)
+rotation = Vector3(-1.5707964, 0, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_arrow")

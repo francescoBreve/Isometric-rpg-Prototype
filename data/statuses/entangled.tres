@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/pinned.tres" id="1_nup2o"]
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="2_5ab2f"]
+
+[resource]
+script = ExtResource("2_5ab2f")
+id = &"entangled"
+display_name = "Avviluppato"
+color = Color(0.3, 0.75, 0.6, 1)
+stack_mode = 1
+max_stacks = 4
+move_speed_multiplier = 0.7
+overflow_at_stacks = 4
+overflow_status = ExtResource("1_nup2o")
+stack_visual = 4
+stack_visual_color = Color(0.3, 0.75, 0.6, 1)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=7 format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/tentacle_mass.tres" id="1_4gerg"]
+[ext_resource type="Resource" path="res://data/weapons/tumor_fist.tres" id="2_novxq"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="3_x7p8x"]
+[ext_resource type="Resource" path="res://data/attacks/fusion/devastating_throw.tres" id="4_6yyso"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="5_wc4dx"]
+
+[sub_resource type="Resource" id="Resource_eolnf"]
+script = ExtResource("3_x7p8x")
+original_id = &"tentacle_double"
+attack = ExtResource("4_6yyso")
+
+[resource]
+script = ExtResource("5_wc4dx")
+fusion_name = "Lancio Devastante"
+description = "L-L-L diventa un lancio unico potentissimo, con impatto contro i muri doppio e onda d'urto all'atterraggio."
+module_weapon = ExtResource("2_novxq")
+host_weapon = ExtResource("1_4gerg")
+mode = 1
+replacements = Array[ExtResource("3_x7p8x")]([SubResource("Resource_eolnf")])

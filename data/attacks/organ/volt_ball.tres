@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_gafov"]
+[ext_resource type="Resource" path="res://data/statuses/shock.tres" id="2_ktwji"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_06ul8"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_ltbel"]
+
+[sub_resource type="Resource" id="Resource_3qolc"]
+script = ExtResource("1_gafov")
+status = ExtResource("2_ktwji")
+
+[sub_resource type="Resource" id="Resource_1aiq0"]
+script = ExtResource("4_ltbel")
+kind = 3
+label = "scarica del globo"
+repeat_interval = 0.35
+damage = 4.0
+damage_type = 3
+on_hit_effects = Array[ExtResource("1_gafov")]([SubResource("Resource_3qolc")])
+inherit_attack_effects = false
+chain_jumps = 1
+chain_radius = 3.0
+color = Color(0.55, 0.85, 1, 0.95)
+
+[sub_resource type="Resource" id="Resource_n4s61"]
+script = ExtResource("4_ltbel")
+label = "fulmine globulare"
+offset = Vector3(0.25, 1, -0.9)
+damage_type = 3
+speed = 4.0
+max_range = 8.0
+projectile_radius = 0.45
+path_spawns = Array[Resource]([SubResource("Resource_1aiq0")])
+color = Color(0.55, 0.85, 1, 0.95)
+
+[resource]
+script = ExtResource("3_06ul8")
+id = &"volt_ball"
+display_name = "Fulmine globulare"
+form = 1
+tags = Array[StringName]([&"chain"])
+damage_type = 3
+on_hit_effects = Array[ExtResource("1_gafov")]([SubResource("Resource_3qolc")])
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.18
+active_time = 0.04
+recovery_time = 0.35
+combo_open_time = 0.35
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_ltbel")]([SubResource("Resource_n4s61")])
+arm_form = 7
+arm_scale = Vector3(1.1, 1.1, 1)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(0.55, 0.85, 1, 0.95)

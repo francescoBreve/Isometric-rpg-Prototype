@@ -1,0 +1,183 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="1_lrof7"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="2_wgfis"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="3_osl1k"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="4_t0f6l"]
+[ext_resource type="Script" path="res://scripts/weapons/module_effect.gd" id="5_p38n5"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="6_hdpmr"]
+[ext_resource type="Resource" path="res://data/attacks/fist/fist_charge.tres" id="7_itw18"]
+[ext_resource type="Resource" path="res://data/attacks/fist/fist_hook.tres" id="8_gevtr"]
+[ext_resource type="Script" path="res://scripts/weapons/weapon_data.gd" id="9_yxnrx"]
+
+[sub_resource type="Resource" id="Resource_dt4oe"]
+script = ExtResource("2_wgfis")
+base = 4.0
+factor = 0.3
+source = 1
+clamp_enabled = true
+min_value = 4.0
+max_value = 15.0
+
+[sub_resource type="Resource" id="Resource_wtkn1"]
+script = ExtResource("2_wgfis")
+base = 1.0
+factor = 0.5
+source = 2
+clamp_enabled = true
+min_value = 1.2
+max_value = 3.0
+
+[sub_resource type="Resource" id="Resource_in0lj"]
+script = ExtResource("1_lrof7")
+kind = 2
+label = "onda di ritorno"
+anchor = 5
+damage_value = SubResource("Resource_dt4oe")
+knockback = 8.0
+knockback_mode = 1
+inherit_attack_effects = false
+radius_value = SubResource("Resource_wtkn1")
+color = Color(0.9, 0.55, 0.5, 0.9)
+visual_style = 3
+
+[sub_resource type="Resource" id="Resource_4qy3f"]
+script = ExtResource("4_t0f6l")
+label = "Onda d'urto"
+description = "Knockback radiale +{knockback}%, onda d'urto a fine area ({radius} m)"
+knockback_multiplier = 1.5
+extra_spawns = Array[ExtResource("1_lrof7")]([SubResource("Resource_in0lj")])
+
+[sub_resource type="Resource" id="Resource_r67hy"]
+script = ExtResource("2_wgfis")
+base = 4.0
+factor = 0.5
+source = 1
+clamp_enabled = true
+min_value = 4.0
+max_value = 12.0
+
+[sub_resource type="Resource" id="Resource_uyx18"]
+script = ExtResource("1_lrof7")
+kind = 2
+label = "spinta"
+anchor = 1
+every_n_hits = 4
+damage_value = SubResource("Resource_r67hy")
+knockback = 10.0
+knockback_mode = 1
+inherit_attack_effects = false
+wall_slam_damage = 6.0
+duration = 0.12
+color = Color(0.9, 0.55, 0.5, 0.9)
+visual_style = 2
+
+[sub_resource type="Resource" id="Resource_tye4w"]
+script = ExtResource("4_t0f6l")
+label = "Spinta"
+description = "Ogni {n} colpi una spinta forte ({spawn_damage} danni)"
+extra_spawns = Array[ExtResource("1_lrof7")]([SubResource("Resource_uyx18")])
+
+[sub_resource type="Resource" id="Resource_n00rd"]
+script = ExtResource("2_wgfis")
+base = 4.0
+factor = 0.5
+source = 1
+clamp_enabled = true
+min_value = 4.0
+max_value = 25.0
+
+[sub_resource type="Resource" id="Resource_bxuas"]
+script = ExtResource("4_t0f6l")
+label = "Colpo pesante"
+description = "Knockback +{knockback}%, {wall_slam} danni contro i muri"
+knockback_multiplier = 1.5
+wall_slam_damage = SubResource("Resource_n00rd")
+
+[sub_resource type="Resource" id="Resource_qxmdd"]
+script = ExtResource("2_wgfis")
+base = 3.0
+factor = 0.6
+source = 1
+clamp_enabled = true
+min_value = 3.0
+max_value = 20.0
+
+[sub_resource type="Resource" id="Resource_kvfp3"]
+script = ExtResource("4_t0f6l")
+label = "Proiettili pesanti"
+description = "Proiettili pesanti: knockback +{knockback}% e {wall_slam} danni contro i muri"
+knockback_multiplier = 2.0
+wall_slam_damage = SubResource("Resource_qxmdd")
+
+[sub_resource type="Resource" id="Resource_4uk6k"]
+script = ExtResource("2_wgfis")
+base = 6.0
+factor = 0.4
+source = 1
+clamp_enabled = true
+min_value = 6.0
+max_value = 20.0
+
+[sub_resource type="Resource" id="Resource_5tahr"]
+script = ExtResource("2_wgfis")
+base = 1.2
+factor = 0.6
+source = 2
+clamp_enabled = true
+min_value = 1.5
+max_value = 3.5
+
+[sub_resource type="Resource" id="Resource_bkos1"]
+script = ExtResource("1_lrof7")
+kind = 2
+label = "onda d'impatto"
+anchor = 2
+max_triggers = 1
+spawn_on_miss = true
+damage_value = SubResource("Resource_4uk6k")
+knockback = 10.0
+knockback_mode = 1
+hitstop = 0.05
+screen_shake = 0.3
+inherit_attack_effects = false
+wall_slam_damage = 12.0
+radius_value = SubResource("Resource_5tahr")
+color = Color(0.9, 0.55, 0.5, 0.9)
+visual_style = 3
+
+[sub_resource type="Resource" id="Resource_ss7dr"]
+script = ExtResource("6_hdpmr")
+tags_any = Array[StringName]([&"finisher"])
+
+[sub_resource type="Resource" id="Resource_6jv0t"]
+script = ExtResource("4_t0f6l")
+label = "Onda d'impatto"
+description = "Onda d'urto all'impatto ({radius} m) che sbatte contro i muri"
+selector = SubResource("Resource_ss7dr")
+extra_spawns = Array[ExtResource("1_lrof7")]([SubResource("Resource_bkos1")])
+
+[sub_resource type="Resource" id="Resource_b7p6l"]
+script = ExtResource("5_p38n5")
+display_name = "Impatto"
+tint = Color(0.9, 0.55, 0.5, 0.7)
+melee_rule = SubResource("Resource_bxuas")
+projectile_rule = SubResource("Resource_kvfp3")
+area_rule = SubResource("Resource_4qy3f")
+channel_rule = SubResource("Resource_tye4w")
+tag_rules = Array[ExtResource("4_t0f6l")]([SubResource("Resource_6jv0t")])
+
+[resource]
+script = ExtResource("9_yxnrx")
+id = &"tumor_fist"
+display_name = "Pugno tumorale"
+description = "Lenta e pesantissima, grande knockback: si usano i muri."
+root_light = ExtResource("8_gevtr")
+root_heavy = ExtResource("7_itw18")
+module_effect = SubResource("Resource_b7p6l")
+arm_color = Color(0.55, 0.35, 0.35, 1)
+arm_emission = Color(0.6, 0.25, 0.2, 1)
+rest_form = 6
+rest_scale = Vector3(1, 1, 0.9)
+growth_shape = 6
+growth_color = Color(0.9, 0.55, 0.5, 1)

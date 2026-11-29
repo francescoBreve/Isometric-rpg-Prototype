@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_dsj5r"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="2_2uwmi"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="3_5b32c"]
+
+[sub_resource type="Resource" id="Resource_7gsda"]
+script = ExtResource("3_5b32c")
+kind = 2
+label = "contraccolpo"
+damage = 22.0
+knockback = 10.0
+knockback_mode = 1
+hitstop = 0.08
+screen_shake = 0.45
+radius = 3.0
+height = 1.4
+color = Color(0.65, 0.75, 0.9, 0.9)
+visual_style = 3
+
+[resource]
+script = ExtResource("2_2uwmi")
+id = &"shield_counter_h"
+display_name = "Contraccolpo"
+form = 2
+tags = Array[StringName]([&"area", &"finisher"])
+damage = 22.0
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.1
+active_time = 0.1
+recovery_time = 0.4
+combo_open_time = 0.4
+combo_window = 0.0
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("3_5b32c")]([SubResource("Resource_7gsda")])
+arm_form = 10
+swing_style = 2
+slash_arc_degrees = 0.0
+slash_color = Color(0.65, 0.75, 0.9, 0.9)

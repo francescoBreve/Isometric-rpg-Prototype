@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_du0dw"]
+
+[resource]
+script = ExtResource("1_du0dw")
+id = &"slow"
+display_name = "Rallentamento"
+color = Color(0.45, 0.7, 1, 1)
+duration = 2.0
+move_speed_multiplier = 0.5

@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://scripts/combat/health_component.gd" id="2_health"]
+[ext_resource type="Script" path="res://scripts/combat/status_effect_component.gd" id="3_status"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="4_hurtbox"]
+[ext_resource type="Script" path="res://scripts/combat/knockback_component.gd" id="5_knockback"]
+[ext_resource type="Script" path="res://scripts/combat/status_stack_visuals.gd" id="6_stacks"]
+[ext_resource type="Script" path="res://scripts/combat/hitbox.gd" id="7_hitbox"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawner.gd" id="8_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/combat/projectile.tscn" id="9_projectile"]
+[ext_resource type="PackedScene" path="res://scenes/combat/hit_area.tscn" id="10_area"]
+[ext_resource type="PackedScene" path="res://scenes/combat/explosion.tscn" id="11_explosion"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_brain.gd" id="12_brain"]
+
+[sub_resource type="CylinderShape3D" id="Shape_body"]
+height = 1.6
+radius = 0.5
+
+[sub_resource type="CylinderShape3D" id="Shape_hurt"]
+height = 1.9
+radius = 0.6
+
+[node name="Enemy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_enemy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.8, 0)
+shape = SubResource("Shape_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("2_health")
+
+[node name="Status" type="Node" parent="." node_paths=PackedStringArray("health")]
+script = ExtResource("3_status")
+health = NodePath("../Health")
+
+[node name="Hurtbox" type="Area3D" parent="." node_paths=PackedStringArray("health", "status")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("4_hurtbox")
+health = NodePath("../Health")
+status = NodePath("../Status")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Hurtbox"]
+position = Vector3(0, 0.95, 0)
+shape = SubResource("Shape_hurt")
+
+[node name="Knockback" type="Node" parent="." node_paths=PackedStringArray("body", "health", "status", "hurtbox")]
+script = ExtResource("5_knockback")
+body = NodePath("..")
+health = NodePath("../Health")
+status = NodePath("../Status")
+hurtbox = NodePath("../Hurtbox")
+
+[node name="StackVisuals" type="Node3D" parent="." node_paths=PackedStringArray("status")]
+script = ExtResource("6_stacks")
+status = NodePath("../Status")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+height = 1.6
+radius = 0.55
+neighbor_distance = 4.0
+max_neighbors = 8
+avoidance_enabled = true
+
+[node name="Hitbox" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 16
+script = ExtResource("7_hitbox")
+
+[node name="Spawner" type="Node" parent="."]
+script = ExtResource("8_spawner")
+projectile_scene = ExtResource("9_projectile")
+hit_area_scene = ExtResource("10_area")
+explosion_scene = ExtResource("11_explosion")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="HpLabel" type="Label3D" parent="."]
+position = Vector3(0, 2, 0)
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+font_size = 40
+outline_size = 8
+
+[node name="StatusLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.3, 0)
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+font_size = 32
+outline_size = 8
+
+[node name="Brain" type="Node" parent="."]
+script = ExtResource("12_brain")

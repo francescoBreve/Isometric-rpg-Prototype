@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="FusionOverride" load_steps=13 format=3]
+
+[ext_resource type="Resource" path="res://data/weapons/spine_launcher.tres" id="1_ttvrk"]
+[ext_resource type="Resource" path="res://data/weapons/flame_gland.tres" id="2_1vfum"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_replacement.gd" id="3_onnoe"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="4_s0t6g"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="5_qx0m7"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="6_kxx6u"]
+[ext_resource type="Script" path="res://scripts/weapons/module_rule.gd" id="7_ru2a5"]
+[ext_resource type="Script" path="res://scripts/weapons/fusion_override.gd" id="8_fpje2"]
+[ext_resource type="Script" path="res://scripts/weapons/attack_selector.gd" id="9_tnb01"]
+
+[sub_resource type="Resource" id="Resource_mwwxu"]
+script = ExtResource("6_kxx6u")
+status = ExtResource("4_s0t6g")
+
+[sub_resource type="Resource" id="Resource_qo1ns"]
+script = ExtResource("7_ru2a5")
+label = "Spine Incendiarie"
+description = "Le detonazioni sono di fuoco: +1 {status} per carica consumata"
+override_detonation_damage_type = true
+detonation_damage_type = 1
+detonation_status_per_stack = ExtResource("4_s0t6g")
+on_hit_effects = Array[ExtResource("6_kxx6u")]([SubResource("Resource_mwwxu")])
+
+[sub_resource type="Resource" id="Resource_6au5o"]
+script = ExtResource("9_tnb01")
+tags_any = Array[StringName]([&"detonate"])
+
+[resource]
+script = ExtResource("8_fpje2")
+fusion_name = "Spine Incendiarie"
+description = "Le detonazioni delle Spine sono di fuoco e applicano Bruciatura per carica consumata."
+module_weapon = ExtResource("2_1vfum")
+host_weapon = ExtResource("1_ttvrk")
+selector = SubResource("Resource_6au5o")
+rule = SubResource("Resource_qo1ns")

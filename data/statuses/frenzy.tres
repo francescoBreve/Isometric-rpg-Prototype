@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_wxkr4"]
+
+[resource]
+script = ExtResource("1_wxkr4")
+id = &"frenzy"
+display_name = "Frenesia"
+color = Color(1, 0.75, 0.2, 1)
+duration = 4.0
+stack_mode = 1
+max_stacks = 6
+attack_speed_bonus = 0.08
+clears_on_combo_reset = true

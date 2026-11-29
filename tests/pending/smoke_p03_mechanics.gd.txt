@@ -1,0 +1,384 @@
+
+
+# --- Prototipo 03: una prova per meccanica -----------------------------------
+
+var _test_dummies: Array[TrainingDummy] = []
+
+
+func _test_prototype_03() -> void:
+	print("== Prototipo 03: preparazione")
+	for weapon_data: WeaponData in arsenal.unlockable_weapons:
+		if arsenal.find_by_data(weapon_data) == null:
+			arsenal.add_weapon(weapon_data)
+	_check(arsenal.inventory.size() == 11, "11 armi nell'inventario (%d)" % arsenal.inventory.size())
+	for node: Node in arena.get_node("Dummies").get_children():
+		var parked := node as TrainingDummy
+		parked.health.max_health = 100000.0
+		parked.health.reset()
+		parked.set_home(Vector3(12.0 + _test_dummies.size() * 1.5, 0.0, 16.0))
+		_test_dummies.append(parked)
+	await _wait(0.3)
+	var a := _test_dummies[0]
+	var b := _test_dummies[1]
+
+	print("== Zona critica")
+	await _loadout(&"whip_tail")
+	var crits: Array[bool] = []
+	var record_crit := func(_amount: float, _current: float, _type: DamageType.Type, is_critical: bool) -> void: crits.append(is_critical)
+	a.health.damaged.connect(record_crit)
+	await _strike_at(a, Vector3(0, 0, -14), 3.7, "attack_light")
+	_check(crits.size() > 0 and crits[0], "colpo con la punta (3,7 m): critico %s" % str(crits))
+	crits.clear()
+	await _strike_at(a, Vector3(0, 0, -14), 2.6, "attack_light")
+	_check(crits.size() > 0 and not crits[0], "colpo a metà frusta (2,6 m): non critico %s" % str(crits))
+	a.health.damaged.disconnect(record_crit)
+
+	print("== Attrazione verso la sorgente e verso un punto")
+	await _strike_at(a, Vector3(0, 0, -14), 4.0, "attack_heavy", 0.8)
+	_check(_distance(a) < 2.5, "l'aggancio tira il manichino verso il giocatore (%.2f m)" % _distance(a))
+	await _loadout(&"acid_sac", [&"whip_tail"])
+	_place_player(Vector3(0, 0, -10), Vector3(0, 0, -20))
+	a.set_home(Vector3(1.9, 0, -12.6))
+	await _wait(0.1)
+	_tap("attack_heavy")
+	await _wait(0.9)
+	var pool_center := Vector3(0, 0, -12.6)
+	var to_center := Vector2(a.global_position.x - pool_center.x, a.global_position.z - pool_center.z).length()
+	_check(to_center < 1.6, "la pozza (modulo Portata) attira verso il suo centro (%.2f m)" % to_center)
+
+	print("== Lancio con danno a un secondo manichino")
+	await _loadout(&"tentacle_mass")
+	_place_player(Vector3(0, 0, -8), Vector3(0, 0, -20))
+	a.set_home(Vector3(0, 0, -9.8))
+	b.set_home(Vector3(0, 0, -13.0))
+	await _wait(0.1)
+	var b_before := b.health.current_health
+	_tap("attack_light")
+	await _wait(0.9)
+	_check(b.health.current_health < b_before, "il manichino lanciato colpisce il secondo (%.0f danni)" % (b_before - b.health.current_health))
+	b.set_home(Vector3(13.5, 0, 16))
+
+	print("== Carica minima, massima e annullata dal dash")
+	await _loadout(&"tumor_fist")
+	var charges: Array[float] = []
+	var record_charge := func(charge: float) -> void: charges.append(charge)
+	player.combat.charge_released.connect(record_charge)
+	_place_player(Vector3(0, 0, -8), Vector3(0, 0, -20))
+	Input.action_press("attack_heavy")
+	await _wait(0.05)
+	Input.action_release("attack_heavy")
+	await _wait(0.8)
+	_check(charges.size() == 1 and is_zero_approx(charges[0]), "rilascio prima del minimo: versione debole %s" % str(charges))
+	Input.action_press("attack_heavy")
+	await _wait(1.35)
+	_check(charges.size() == 2 and is_equal_approx(charges[1], 1.0), "carica al massimo: parte da sola al 100%% %s" % str(charges))
+	Input.action_release("attack_heavy")
+	await _wait(1.0)
+	Input.action_press("attack_heavy")
+	await _wait(0.3)
+	_check(player.combat.is_charging(), "di nuovo in carica")
+	_tap("dash")
+	await _wait(0.1)
+	Input.action_release("attack_heavy")
+	_check(not player.combat.is_attacking() and charges.size() == 2, "il dash annulla la carica")
+	player.combat.charge_released.disconnect(record_charge)
+	await _wait(1.0)
+
+	print("== Impatto contro un muro")
+	var slams: Array[float] = []
+	var record_slam := func(damage: float) -> void: slams.append(damage)
+	a.knockback.wall_slammed.connect(record_slam)
+	_place_player(Vector3(16.0, 0, -2), Vector3(30, 0, -2))
+	a.set_home(Vector3(18.2, 0, -2))
+	await _wait(0.1)
+	Input.action_press("attack_heavy")
+	await _wait(1.3)
+	Input.action_release("attack_heavy")
+	await _wait(0.6)
+	_check(not slams.is_empty(), "il manichino sbatte contro il muro (%s danni)" % str(slams))
+	a.knockback.wall_slammed.disconnect(record_slam)
+
+	print("== Balzo verso il punto mirato, fermato da un muro")
+	await _loadout(&"hook_claws")
+	_place_player(Vector3(17.0, 0, -8), Vector3(26, 0, -8))
+	await _wait(0.05)
+	_tap("attack_heavy")
+	await _wait(0.6)
+	_check(player.global_position.x > 17.5 and player.global_position.x < 19.7, "il balzo si ferma al muro (x = %.2f)" % player.global_position.x)
+
+	print("== Velocità d'attacco con la Frenesia")
+	await _loadout(&"blade_arm", [&"hook_claws"])
+	_place_player(Vector3(0, 0, -8), Vector3(0, 0, -20))
+	var normal_frames := await _attack_frames("attack_light")
+	await _wait(0.6)
+	var frenzy: StatusEffectData = load("res://data/statuses/frenzy.tres")
+	player.status.apply_status(frenzy, 6, 4.0)
+	var fast_frames := await _attack_frames("attack_light")
+	_check(fast_frames < normal_frames, "con 6 Frenesia l'attacco dura meno (%d -> %d frame)" % [normal_frames, fast_frames])
+	await _wait(0.6)
+	_check(not player.status.has_status(&"frenzy"), "la Frenesia si azzera con la combo")
+	await _strike_at(a, Vector3(0, 0, -14), 1.5, "attack_light")
+	_check(player.status.get_stacks(&"frenzy") >= 1, "ogni colpo del modulo dà Frenesia (%d)" % player.status.get_stacks(&"frenzy"))
+
+	print("== Parata, parata perfetta con riflesso, contrattacco")
+	await _loadout(&"carapace")
+	var turret := arena.get_node("Dummies/TurretDummy") as TrainingDummy
+	var turret_brain := turret.get_node("Active") as ActiveDummy
+	turret.set_home(Vector3(0, 0, -14))
+	_place_player(Vector3(0, 0, -9), Vector3(0, 0, -14))
+	await _wait(0.6)
+	var blocked: Array[bool] = []
+	var record_block := func(_payload: HitPayload) -> void: blocked.append(true)
+	player.combat.guard_blocked.connect(record_block)
+	var hp := player.health.current_health
+	Input.action_press("attack_heavy")
+	await _wait(0.3)
+	turret_brain._fire(player.global_position - turret.global_position)
+	await _wait(1.0)
+	Input.action_release("attack_heavy")
+	_check(not blocked.is_empty(), "parata normale: colpo bloccato")
+	_check(hp - player.health.current_health < 5.0 and hp - player.health.current_health > 0.0, "danno ridotto (%.1f invece di 10)" % (hp - player.health.current_health))
+	player.combat.guard_blocked.disconnect(record_block)
+	await _wait(1.0)
+	var parried: Array[bool] = []
+	var record_parry := func(_payload: HitPayload) -> void: parried.append(true)
+	player.combat.perfect_parry.connect(record_parry)
+	hp = player.health.current_health
+	turret_brain._fire(player.global_position - turret.global_position)
+	var incoming := await _wait_projectile_near(1.4)
+	Input.action_press("attack_heavy")
+	await _wait(0.25)
+	_check(not parried.is_empty() and incoming != null and incoming.team == CombatTeam.Team.PLAYER, "parata perfetta: il proiettile è riflesso")
+	_check(is_equal_approx(hp, player.health.current_health), "nessun danno con la parata perfetta")
+	_check(player.combat.get_counter_remaining() > 0.0, "si apre la finestra di contrattacco")
+	_tap("attack_light")
+	await _wait(0.05)
+	_check(player.combat.current_attack != null and player.combat.current_attack.id == &"shield_counter_l", "contrattacco leggero disponibile")
+	Input.action_release("attack_heavy")
+	player.combat.perfect_parry.disconnect(record_parry)
+	turret.set_home(Vector3(2, 0, 14))
+	await _wait(1.0)
+
+	print("== Parata perfetta contro l'aggressore")
+	var aggressor := arena.get_node("Dummies/AggressorDummy") as TrainingDummy
+	var aggressor_brain := aggressor.get_node("Active") as ActiveDummy
+	aggressor.set_home(Vector3(0, 0, -10.6))
+	_place_player(Vector3(0, 0, -9), Vector3(0, 0, -11))
+	await _wait(0.6)
+	Input.action_press("attack_heavy")
+	await _wait(0.05)
+	aggressor_brain._fire(player.global_position - aggressor.global_position)
+	await _wait(0.2)
+	Input.action_release("attack_heavy")
+	_check(aggressor.status.is_stunned(), "l'aggressore parato è stordito")
+	aggressor.status.clear_all()
+	await _wait(1.0)
+
+	print("== Super armor contro il colpo dell'aggressore")
+	await _loadout(&"blade_arm", [&"carapace"])
+	_place_player(Vector3(0, 0, -9), Vector3(0, 0, -11))
+	await _wait(0.8)
+	_tap("attack_heavy")
+	await _wait(0.03)
+	hp = player.health.current_health
+	aggressor_brain._fire(player.global_position - aggressor.global_position)
+	await _wait(0.08)
+	_check(player.health.current_health < hp and player.state == Player.State.ATTACK, "colpito ma non interrotto (super armor)")
+	await _wait(1.2)
+	await _loadout(&"blade_arm")
+	_tap("attack_heavy")
+	await _wait(0.03)
+	aggressor_brain._fire(player.global_position - aggressor.global_position)
+	await _wait(0.08)
+	_check(player.state == Player.State.STAGGER, "senza super armor il colpo interrompe l'attacco")
+	aggressor.set_home(Vector3(-8, 0, 13))
+	await _wait(1.0)
+
+	print("== Catena: niente secondo colpo sullo stesso bersaglio")
+	await _loadout(&"bio_organ")
+	a.set_home(Vector3(0, 0, -14))
+	b.set_home(Vector3(2.0, 0, -14))
+	await _wait(0.2)
+	var organ := _weapon(&"bio_organ")
+	var arc3 := organ.data.find_attack(&"volt_arc3")
+	var resolved := FusionResolver.resolve(organ, arc3, AttackData.Kind.LIGHT, arsenal.registry)
+	var chain_spawn := resolved.spawns[0].end_spawns[0]
+	var run := AttackRun.new(resolved, player, player.get_node("Spawner") as AttackSpawner, Vector3.FORWARD)
+	run.spawn_resolved(chain_spawn, Vector3(0, 0, -13.2), Vector3.FORWARD)
+	var chain := _newest(ChainArc) as ChainArc
+	var unique := {}
+	for target: Hurtbox in chain.hit_targets:
+		unique[target] = true
+	_check(chain.hit_targets.size() == 2 and unique.size() == 2, "3 salti ma 2 bersagli, ognuno colpito una volta (%d)" % chain.hit_targets.size())
+
+	print("== Trabocco Shock -> Stordimento, l'aggressore smette di attaccare")
+	aggressor.set_home(Vector3(0, 0, -10.6))
+	_place_player(Vector3(0, 0, -9), Vector3(0, 0, -11))
+	await _wait(0.5)
+	var shock := ResolvedHitEffect.new()
+	shock.status = load("res://data/statuses/shock.tres")
+	shock.stacks = 5
+	shock.duration = 4.0
+	aggressor.status.apply(shock)
+	_check(aggressor.status.is_stunned() and not aggressor.status.has_status(&"shock"), "5 Shock traboccano in Stordimento")
+	ActiveDummy.enabled = true
+	await _wait(0.5)
+	_check(not aggressor_brain.is_winding_up(), "stordito, l'aggressore non attacca")
+	await _wait(1.3)
+	_check(aggressor_brain.is_winding_up() or not aggressor.status.is_stunned(), "finito lo stordimento torna ad attaccare")
+	ActiveDummy.enabled = false
+	aggressor.set_home(Vector3(-8, 0, 13))
+	await _wait(1.0)
+
+	print("== Immobilizzato ignora l'attrazione")
+	await _loadout(&"whip_tail")
+	var pinned := ResolvedHitEffect.new()
+	pinned.status = load("res://data/statuses/pinned.tres")
+	pinned.duration = 3.0
+	a.set_home(Vector3(0, 0, -14))
+	await _wait(0.3)
+	a.status.apply(pinned)
+	var before := a.global_position
+	await _strike_at(a, Vector3(0, 0, -14), 4.0, "attack_heavy", 0.8, false)
+	_check(a.global_position.distance_to(before) < 0.1, "il manichino immobilizzato non viene tirato (%.2f m)" % a.global_position.distance_to(before))
+	a.status.clear_all()
+
+	print("== Detonazione delle Spine con danno per carica")
+	var spine := _weapon(&"spine_launcher")
+	var big := spine.data.find_attack(&"needle_big")
+	var big_resolved := FusionResolver.resolve(spine, big, AttackData.Kind.LIGHT, arsenal.registry)
+	var thorn: StatusEffectData = load("res://data/statuses/thorn.tres")
+	a.status.apply_status(thorn, 4, 8.0)
+	var big_run := AttackRun.new(big_resolved, player, null, Vector3.FORWARD)
+	var detonation := big_run.make_spawn_payload(big_resolved.spawns[0], a.hurtbox, Vector3.FORWARD, a.global_position)
+	var per_stack := 0.0
+	for effect: ResolvedHitEffect in detonation.effects:
+		per_stack = maxf(per_stack, effect.damage_per_consumed_stack)
+	a.hurtbox.receive_hit(detonation)
+	_check(detonation.damage_dealt >= detonation.damage + 4.0 * per_stack - 0.01 and a.status.get_stacks(&"thorn") == 0,
+		"4 Spine detonate: %.1f danni (base %.0f + 4 x %.1f)" % [detonation.damage_dealt, detonation.damage, per_stack])
+
+	print("== Probabilità con seed fisso")
+	var tentacle_blade := WeaponInstance.new(_weapon(&"blade_arm").data)
+	tentacle_blade.insert(WeaponInstance.new(_weapon(&"tentacle_mass").data), 0)
+	var grip := FusionResolver.resolve(tentacle_blade, tentacle_blade.data.root_light, AttackData.Kind.LIGHT, arsenal.registry)
+	var first := _roll_pins(grip, a, 11)
+	var second := _roll_pins(grip, a, 11)
+	var count := first.count(true)
+	_check(first == second, "stesso seed, stessa sequenza")
+	_check(count > 0 and count < 20, "15%% di Immobilizzato: %d su 40 colpi" % count)
+
+	print("== ON_KILL: una larva alleata nasce e raggiunge un manichino")
+	await _loadout(&"blade_arm", [&"parasite_nest"])
+	a.health.max_health = 5.0
+	a.health.reset()
+	b.set_home(Vector3(2.5, 0, -12.5))
+	await _strike_at(a, Vector3(0, 0, -13), 1.5, "attack_light", 0.2)
+	_check(player.count_minions() >= 1, "la larva alleata è nata (%d vive)" % player.count_minions())
+	await _wait(2.5)
+	_check(b.status.has_status(&"larva") or b.health.current_health < b.health.max_health, "la larva ha raggiunto e attaccato il manichino vicino")
+	a.health.max_health = 100000.0
+	a.health.reset()
+
+	print("== Furto di vita")
+	await _loadout(&"flame_gland", [&"parasite_nest"])
+	b.set_home(Vector3(13.5, 0, 16))
+	await _wait(0.5)
+	player.health.take_damage(50.0)
+	var low := player.health.current_health
+	await _strike_at(a, Vector3(0, 0, -14), 2.0, "attack_heavy", 1.2)
+	_check(player.health.current_health > low, "la fiammata con Infestazione cura il giocatore (%.1f -> %.1f)" % [low, player.health.current_health])
+	player.health.reset()
+	player.input_component.use_aim_override = false
+
+
+## Arma impugnata + moduli, combo e status azzerati.
+func _loadout(host_id: StringName, modules: Array = []) -> void:
+	player.combat.cancel()
+	await _wait(0.05)
+	_clear_loadout()
+	var host := _weapon(host_id)
+	arsenal.equip(host)
+	for i in modules.size():
+		arsenal.insert_module(host, i, _weapon(modules[i] as StringName))
+	player.status.clear_all()
+	player.health.reset()
+
+
+func _place_player(at: Vector3, aim: Vector3) -> void:
+	player.global_position = at
+	player.velocity = Vector3.ZERO
+	player._move_velocity = Vector3.ZERO
+	player.input_component.use_aim_override = true
+	player.input_component.aim_override_point = aim
+
+
+## Mette il giocatore a `distance` dal manichino (verso +Z) mirandolo, e colpisce.
+func _strike_at(dummy: TrainingDummy, dummy_at: Vector3, distance: float, action: String, settle: float = 0.5, reset_dummy: bool = true) -> void:
+	player.combat.cancel()
+	if reset_dummy:
+		dummy.status.clear_all()
+		dummy.knockback.velocity = Vector3.ZERO
+	dummy.set_home(dummy_at)
+	_place_player(dummy_at + Vector3(0, 0, distance), dummy_at)
+	await _wait(0.1)
+	_tap(action)
+	await _wait(settle)
+
+
+func _distance(dummy: TrainingDummy) -> float:
+	var flat := dummy.global_position - player.global_position
+	flat.y = 0.0
+	return flat.length()
+
+
+## Frame dall'inizio alla fine di un attacco.
+func _attack_frames(action: String) -> int:
+	_tap(action)
+	for i in 10:
+		await physics_frame
+		if player.combat.is_attacking():
+			break
+	var frames := 0
+	while player.combat.is_attacking() and frames < 300:
+		await physics_frame
+		frames += 1
+	return frames
+
+
+func _wait_projectile_near(distance: float) -> Projectile:
+	for i in 240:
+		await physics_frame
+		for node: Node in _nodes_in_group(Projectile.GROUP):
+			var projectile := node as Projectile
+			if projectile != null and projectile.team == CombatTeam.Team.ENEMY \
+					and projectile.global_position.distance_to(player.global_position + Vector3.UP) <= distance:
+				return projectile
+	return null
+
+
+func _nodes_in_group(group: StringName) -> Array[Node]:
+	return root.get_tree().get_nodes_in_group(group)
+
+
+func _newest(type: Variant) -> Node:
+	var found: Node = null
+	for child: Node in arena.get_children():
+		if is_instance_of(child, type):
+			found = child
+	return found
+
+
+## Consegna 40 colpi con seed fisso e restituisce quando si è applicato Immobilizzato.
+func _roll_pins(grip: ResolvedAttack, dummy: TrainingDummy, seed_value: int) -> Array[bool]:
+	CombatRng.set_seed(seed_value)
+	var result: Array[bool] = []
+	var grip_run := AttackRun.new(grip, player, null, Vector3.FORWARD)
+	for i in 40:
+		dummy.status.clear_all()
+		var payload := grip_run.make_melee_payload(dummy.hurtbox, Vector3.ZERO, dummy.global_position)
+		payload.damage = 0.0
+		dummy.hurtbox.receive_hit(payload)
+		result.append(dummy.status.has_status(&"pinned"))
+	dummy.status.clear_all()
+	return result

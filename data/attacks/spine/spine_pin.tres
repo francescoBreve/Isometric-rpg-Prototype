@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=10 format=3]
+
+[ext_resource type="Resource" path="res://data/attacks/spine/spine_crown.tres" id="1_7c0mk"]
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="2_syg8f"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="3_4auqt"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="4_t36gl"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="5_8rdq7"]
+[ext_resource type="Resource" path="res://data/statuses/pinned.tres" id="6_wml1m"]
+
+[sub_resource type="Resource" id="Resource_jw7ml"]
+script = ExtResource("5_8rdq7")
+base = 1.5
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_ua8y4"]
+script = ExtResource("2_syg8f")
+status = ExtResource("6_wml1m")
+duration = SubResource("Resource_jw7ml")
+
+[sub_resource type="Resource" id="Resource_qv53m"]
+script = ExtResource("4_t36gl")
+label = "spina grande"
+offset = Vector3(0.25, 1, -0.9)
+damage = 14.0
+knockback = 0.0
+on_hit_effects = Array[ExtResource("2_syg8f")]([SubResource("Resource_ua8y4")])
+speed = 9.0
+max_range = 10.0
+projectile_radius = 0.35
+color = Color(0.8, 0.92, 0.95, 0.95)
+visual_style = 6
+
+[resource]
+script = ExtResource("3_4auqt")
+id = &"spine_pin"
+display_name = "Spina inchiodante"
+form = 1
+tags = Array[StringName]([&"pin", &"opener"])
+damage = 14.0
+hitstop = 0.0
+screen_shake = 0.0
+startup_time = 0.22
+active_time = 0.06
+recovery_time = 0.35
+combo_open_time = 0.2
+combo_window = 0.4
+lunge_distance = 0.0
+move_speed_multiplier = 0.5
+melee_hitbox_enabled = false
+spawns = Array[ExtResource("4_t36gl")]([SubResource("Resource_qv53m")])
+next_heavy = ExtResource("1_7c0mk")
+arm_form = 8
+arm_scale = Vector3(1, 1, 1)
+swing_style = 3
+slash_arc_degrees = 0.0
+slash_color = Color(0.8, 0.92, 0.95, 0.95)

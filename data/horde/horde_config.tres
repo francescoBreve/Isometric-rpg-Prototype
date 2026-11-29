@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HordeConfig" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="1_b62hb"]
+[ext_resource type="Resource" path="res://data/enemies/horde/devourer.tres" id="2_fp7c5"]
+[ext_resource type="Resource" path="res://data/enemies/horde/spitter.tres" id="3_wo0qa"]
+[ext_resource type="Script" path="res://scripts/horde/horde_config.gd" id="4_2xfa0"]
+
+[resource]
+script = ExtResource("4_2xfa0")
+enemies = Array[ExtResource("1_b62hb")]([ExtResource("2_fp7c5"), ExtResource("3_wo0qa")])

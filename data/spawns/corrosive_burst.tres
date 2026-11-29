@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="AttackSpawn" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_e27fs"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="2_3myje"]
+
+[resource]
+script = ExtResource("2_3myje")
+kind = 2
+label = "reazione corrosiva"
+damage = 8.0
+damage_type = 2
+knockback = 5.0
+knockback_mode = 1
+hitstop = 0.05
+screen_shake = 0.3
+inherit_attack_effects = false
+area_shape = 1
+radius = 2.0
+height = 1.6
+color = Color(0.75, 1, 0.3, 0.9)
+visual_style = 2

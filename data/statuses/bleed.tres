@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="1_aqg6d"]
+
+[resource]
+script = ExtResource("1_aqg6d")
+id = &"bleed"
+display_name = "Sanguinamento"
+color = Color(0.8, 0.05, 0.12, 1)
+duration = 4.0
+stack_mode = 1
+max_stacks = 8
+tick_interval = 0.5
+tick_damage = 0.8

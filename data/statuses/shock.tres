@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="StatusEffectData" load_steps=3 format=3]
+
+[ext_resource type="Resource" path="res://data/statuses/stun.tres" id="1_l3eeq"]
+[ext_resource type="Script" path="res://scripts/combat/status_effect_data.gd" id="2_g2bcm"]
+
+[resource]
+script = ExtResource("2_g2bcm")
+id = &"shock"
+display_name = "Shock"
+color = Color(0.55, 0.85, 1, 1)
+duration = 4.0
+stack_mode = 1
+max_stacks = 5
+overflow_at_stacks = 5
+overflow_status = ExtResource("1_l3eeq")
+stack_visual = 3
+stack_visual_color = Color(0.6, 0.9, 1, 1)

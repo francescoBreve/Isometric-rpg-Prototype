@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="AttackData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hit_effect.gd" id="1_2nm3b"]
+[ext_resource type="Script" path="res://scripts/combat/scaled_value.gd" id="2_5sk0h"]
+[ext_resource type="Resource" path="res://data/statuses/burn.tres" id="3_4njts"]
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="4_f2r06"]
+[ext_resource type="Script" path="res://scripts/combat/attack_spawn.gd" id="5_icpbn"]
+
+[sub_resource type="Resource" id="Resource_do6ag"]
+script = ExtResource("2_5sk0h")
+base = 1.2
+min_value = -1000000000.0
+max_value = 1000000000.0
+
+[sub_resource type="Resource" id="Resource_kpncf"]
+script = ExtResource("1_2nm3b")
+status = ExtResource("3_4njts")
+stacks = 2
+intensity = SubResource("Resource_do6ag")
+
+[sub_resource type="Resource" id="Resource_rd6re"]
+script = ExtResource("1_2nm3b")
+status = ExtResource("3_4njts")
+
+[sub_resource type="Resource" id="Resource_n8pqe"]
+script = ExtResource("5_icpbn")
+kind = 1
+label = "linea di fuoco"
+delay = 0.02
+offset = Vector3(0, 0, -0.4)
+damage = 3.0
+damage_type = 1
+knockback = 0.0
+on_hit_effects = Array[ExtResource("1_2nm3b")]([SubResource("Resource_rd6re")])
+inherit_attack_effects = false
+area_shape = 2
+box_size = Vector3(0.9, 0.5, 4.2)
+duration = 2.0
+hit_interval = 0.35
+color = Color(1, 0.5, 0.1, 0.6)
+visual_style = 6
+
+[resource]
+script = ExtResource("4_f2r06")
+id = &"incandescent_thrust"
+display_name = "Affondo incandescente"
+tags = Array[StringName]([&"thrust", &"fire"])
+damage = 30.0
+knockback = 9.0
+damage_type = 1
+on_hit_effects = Array[ExtResource("1_2nm3b")]([SubResource("Resource_kpncf")])
+hitstop = 0.09
+screen_shake = 0.45
+startup_time = 0.18
+active_time = 0.12
+recovery_time = 0.4
+combo_open_time = 0.4
+combo_window = 0.0
+move_speed_multiplier = 0.0
+hitbox_size = Vector3(1.4, 1.2, 3.4)
+hitbox_offset = Vector3(0, 0.9, -2)
+spawns = Array[ExtResource("5_icpbn")]([SubResource("Resource_n8pqe")])
+arm_form = 2
+arm_scale = Vector3(1.4, 1.4, 3.4)
+swing_style = 3
+slash_arc_degrees = 25.0
+slash_radius = 3.7
+slash_color = Color(1, 0.85, 0.5, 0.95)

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=5 format=3]
+
+[ext_resource type="Resource" path="res://data/enemies/horde/devourer_leap.tres" id="1_k34n8"]
+[ext_resource type="Resource" path="res://data/enemies/horde/devourer_slash.tres" id="2_0opyw"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/devourer.tscn" id="3_uffio"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="4_f0qy2"]
+
+[resource]
+script = ExtResource("4_f0qy2")
+id = &"devourer"
+display_name = "Divoratore"
+scene = ExtResource("3_uffio")
+attack = ExtResource("2_0opyw")
+attack_cooldown = 0.8
+alt_attack = ExtResource("1_k34n8")
+body_size = Vector3(1.3, 0.9, 1.3)
+body_color = Color(0.45, 0.12, 0.12, 1)
+accent_color = Color(0.95, 0.75, 0.6, 1)
